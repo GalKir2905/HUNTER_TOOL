@@ -6,6 +6,9 @@ export default defineConfig({
     test: {
       globals: true,
       environment: 'jsdom',
+      setupFiles: [],
+      include: ['tests/**/*.test.js'],
+      exclude: ['node_modules', 'dist', 'tests/e2e'],
       coverage: {
         provider: 'v8',
         reporter: ['text', 'json', 'html'],
@@ -13,7 +16,9 @@ export default defineConfig({
           'node_modules/',
           'tests/',
           'dist/',
-          '*.config.js'
+          '*.config.js',
+          '**/*.test.js',
+          '**/*.spec.js'
         ]
       }
     }

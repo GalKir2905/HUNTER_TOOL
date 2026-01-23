@@ -171,7 +171,7 @@ hunter-calculator/
    git add .
    git commit -m "Initial commit"
    git branch -M main
-   git remote add origin https://github.com/ВАШ_USERNAME/HUNTER_TOOL.git
+   git remote add origin https://github.com/galkir2905/HUNTER_TOOL.git
    git push -u origin main
    ```
 
@@ -199,8 +199,8 @@ hunter-calculator/
 
 Добавьте badges в начало README для отображения статуса:
 ```markdown
-![CI](https://github.com/ВАШ_USERNAME/HUNTER_TOOL/workflows/CI/badge.svg)
-![Deploy](https://github.com/ВАШ_USERNAME/HUNTER_TOOL/workflows/Deploy%20to%20GitHub%20Pages/badge.svg)
+![CI](https://github.com/galkir2905/HUNTER_TOOL/workflows/CI/badge.svg)
+![Deploy](https://github.com/galkir2905/HUNTER_TOOL/workflows/Deploy%20to%20GitHub%20Pages/badge.svg)
 ```
 
 ## 📝 Лицензия
