@@ -25,7 +25,8 @@ export default defineConfig({
   // Base path для GitHub Pages. Измените '/HUNTER_TOOL/' на имя вашего репозитория
   // Если репозиторий в корне GitHub: '/REPO_NAME/'
   // Если репозиторий в организации: '/ORG_NAME/REPO_NAME/'
-  base: process.env.GITHUB_ACTIONS ? '/G4lKir95/' : '/',
+  // Пример: если репозиторий https://github.com/G4lKir95/HUNTER_TOOL, то путь '/HUNTER_TOOL/'
+  base: process.env.GITHUB_ACTIONS ? '/HUNTER_TOOL/' : '/',
   build: {
     outDir: 'dist',
     emptyOutDir: true,
