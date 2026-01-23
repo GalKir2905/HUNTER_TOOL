@@ -13,6 +13,7 @@
     <!-- Наши стили -->
     <link rel="stylesheet" href="./styles/base.css">
     <link rel="stylesheet" href="./styles/components.css">
+    <link rel="stylesheet" href="./styles/navigation.css">
 </head>
 <body>
     <!-- Основной контент -->
@@ -79,12 +80,28 @@
     </main>
     
     <!-- Скрипты нового дизайна -->
+    <script src="./js/NavigationTabs.js"></script>
     <script src="./js/circle-menu.js"></script>
     <script src="./js/StatCard.js"></script>
     
     <script>
         // Инициализация
         document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация навигации
+            const navigation = new NavigationTabs({
+                tabs: [
+                    { id: 'equipment', label: 'Экипировка', icon: '🛡️', badge: null },
+                    { id: 'buffs', label: 'Баффы', icon: '⚡', badge: null },
+                    { id: 'game-stats', label: 'Статы с игры', icon: '🎮', badge: null },
+                    { id: 'new-items', label: 'Новые шмотки', icon: '🎁', badge: null },
+                    { id: 'assignment', label: 'Распределение', icon: '🎯', badge: null }
+                ],
+                activeTab: 'equipment',
+                onTabChange: (tabId) => {
+                    console.log('Tab changed:', tabId);
+                }
+            });
+            
             // Анимация карточек
             setTimeout(() => {
                 const cards = document.querySelectorAll('.stat-card');
