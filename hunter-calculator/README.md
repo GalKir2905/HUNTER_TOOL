@@ -161,4 +161,4 @@ hunter-calculator/
 
 ## 📝 Лицензия
 
-MIT
+G4lKir95
