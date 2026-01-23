@@ -1,0 +1,324 @@
+/**
+ * Основные стили приложения
+ * Темная цветовая схема
+ */
+
+/* Сброс стилей */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Переменные цветов */
+:root {
+    /* Фон */
+    --bg-gradient-start: #0f1419;
+    --bg-gradient-middle: #1a1f2e;
+    --bg-gradient-end: #16202e;
+    
+    /* Контейнер */
+    --container-bg: #18181b;
+    
+    /* Акцентные цвета */
+    --accent-indigo: #6366f1;
+    --accent-indigo-dark: #4f46e5;
+    --accent-indigo-light: #818cf8;
+    
+    /* Текст */
+    --text-primary: #a5b4fc;
+    --text-secondary: #c7d2fe;
+    --text-muted: #9ca3af;
+    
+    /* Границы */
+    --border-color: #3f3f46;
+    --border-color-dark: #27272a;
+    
+    /* Радиусы */
+    --radius: 15px;
+    --radius-sm: 8px;
+}
+
+/* Базовые стили */
+html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-middle) 50%, var(--bg-gradient-end) 100%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    overflow-x: hidden;
+}
+
+/* Контейнер приложения */
+#app {
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--container-bg);
+    border-radius: var(--radius);
+    padding: 30px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Заголовок */
+.title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 30px;
+    background: linear-gradient(135deg, var(--accent-indigo-light) 0%, var(--accent-indigo) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.8;
+    }
+}
+
+/* Контент */
+.content {
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.welcome-message {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.welcome-message h2 {
+    color: var(--text-secondary);
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+}
+
+.welcome-message p {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.hunter-selector {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.hunter-selector__label {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+}
+
+.hunter-selector__select {
+    min-width: 220px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: #18181b;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+}
+
+.hunter-selector__select:focus {
+    border-color: var(--accent-indigo);
+    box-shadow: 0 0 0 1px var(--accent-indigo-dark);
+    transform: translateY(-1px);
+}
+
+.hunter-selector__select:hover {
+    border-color: var(--accent-indigo-light);
+}
+
+.tabs {
+    margin-top: 24px;
+}
+
+.tabs__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.tabs__tab {
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background: #18181b;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.tabs__tab:hover {
+    border-color: var(--accent-indigo-light);
+    transform: translateY(-1px);
+}
+
+.tabs__tab--active {
+    border-color: var(--accent-indigo);
+    background: radial-gradient(circle at top left, #1f2937, #020617);
+    color: var(--text-secondary);
+}
+
+.view {
+    margin-top: 24px;
+    text-align: left;
+}
+
+.view__title {
+    font-size: 1.3rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.view__placeholder {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* Анимации */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.container {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Скроллбар */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--border-color-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-indigo-dark);
+}
+
+/* Круговое меню экипировки */
+.equipment-circle {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin: 32px auto 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, #020617 0%, #020617 40%, #030712 100%);
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.equipment-circle__center {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at top, #1e293b, #020617);
+    border: 2px solid rgba(148, 163, 184, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 25px rgba(129, 140, 248, 0.5);
+}
+
+.equipment-circle__avatar {
+    text-align: center;
+}
+
+.equipment-circle__avatar-icon {
+    font-size: 1.8rem;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.equipment-circle__avatar-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.equipment-circle__slots {
+    position: absolute;
+    inset: 0;
+}
+
+.equipment-slot {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid rgba(63, 63, 70, 0.9);
+    background: radial-gradient(circle at top, #0f172a, #020617);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    font-size: 0.7rem;
+    text-align: center;
+    padding: 4px;
+}
+
+.equipment-slot__label {
+    pointer-events: none;
+}
+
+.equipment-slot:hover {
+    transform: translateY(-2px) scale(1.03);
+    border-color: var(--accent-indigo);
+    box-shadow: 0 0 16px rgba(99, 102, 241, 0.7);
+}
+
+.equipment-slot:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Расположение 8 слотов по кругу (каждые 45 градусов) */
+.equipment-slot--necklace   { top: 4%;   left: 50%; transform: translate(-50%, 0); }
+.equipment-slot--weapon     { top: 18%;  right: 5%; transform: translate(0, 0); }
+.equipment-slot--ring       { top: 50%;  right: -3%; transform: translate(0, -50%); }
+.equipment-slot--belt       { bottom: 18%; right: 5%; transform: translate(0, 0); }
+.equipment-slot--boots      { bottom: 4%; left: 50%; transform: translate(-50%, 0); }
+.equipment-slot--gloves     { bottom: 18%; left: 5%; transform: translate(0, 0); }
+.equipment-slot--armor      { top: 50%;  left: -3%; transform: translate(0, -50%); }
+.equipment-slot--helmet     { top: 18%;  left: 5%; transform: translate(0, 0); }
