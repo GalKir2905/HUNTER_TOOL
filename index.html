@@ -74,8 +74,27 @@
     </main>
     
     <!-- Скрипты -->
-    <script src="./js/CircleMenu.js"></script>
+    <script src="./js/circle-menu.js"></script>
     <script src="./js/StatCard.js"></script>
+    
+    <script>
+        // Инициализация и анимации
+        document.addEventListener('DOMContentLoaded', function() {
+            // Анимация карточек при загрузке
+            const cards = document.querySelectorAll('.stat-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                setTimeout(() => {
+                    card.classList.add('fade-in');
+                    card.style.opacity = '1';
+                }, index * 100);
+            });
+            
+            console.log('✅ Калькулятор статов инициализирован');
+            console.log('✅ Круговое меню загружено');
+            console.log('✅ Карточки статов отображены');
+        });
+    </script>
     
     <!-- Vite модули для существующей функциональности -->
     <script type="module" src="/src/main.js"></script>
