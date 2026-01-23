@@ -159,6 +159,50 @@ hunter-calculator/
 - **IndexedDB** - хранение логов и резервных копий
 - **localStorage** - основное хранилище данных
 
+## 🚀 GitHub и CI/CD
+
+### Настройка репозитория
+
+1. **Создайте репозиторий на GitHub** (если еще не создан)
+
+2. **Инициализируйте git** (если еще не сделано):
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   git branch -M main
+   git remote add origin https://github.com/ВАШ_USERNAME/HUNTER_TOOL.git
+   git push -u origin main
+   ```
+
+3. **Настройте GitHub Pages** (для автоматического деплоя):
+   - Перейдите в Settings → Pages
+   - Source: выберите "GitHub Actions"
+   - Workflow автоматически запустится при пуше в main/master
+
+### GitHub Actions
+
+Проект включает два workflow:
+
+- **CI** (`.github/workflows/ci.yml`):
+  - Запускает тесты на Node.js 18 и 20
+  - Выполняет unit, integration и performance тесты
+  - Собирает проект
+  - Запускает E2E тесты с Playwright
+  - Генерирует отчеты о покрытии кода
+
+- **Deploy** (`.github/workflows/deploy.yml`):
+  - Автоматически деплоит на GitHub Pages при пуше в main/master
+  - Можно запустить вручную через Actions → Deploy to GitHub Pages
+
+### Badges (опционально)
+
+Добавьте badges в начало README для отображения статуса:
+```markdown
+![CI](https://github.com/ВАШ_USERNAME/HUNTER_TOOL/workflows/CI/badge.svg)
+![Deploy](https://github.com/ВАШ_USERNAME/HUNTER_TOOL/workflows/Deploy%20to%20GitHub%20Pages/badge.svg)
+```
+
 ## 📝 Лицензия
 
 G4lKir95

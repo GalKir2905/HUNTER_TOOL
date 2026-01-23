@@ -22,6 +22,10 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0')
   },
   root: '.',
+  // Base path для GitHub Pages. Измените '/HUNTER_TOOL/' на имя вашего репозитория
+  // Если репозиторий в корне GitHub: '/REPO_NAME/'
+  // Если репозиторий в организации: '/ORG_NAME/REPO_NAME/'
+  base: process.env.GITHUB_ACTIONS ? '/G4lKir95/' : '/',
   build: {
     outDir: 'dist',
     emptyOutDir: true,
