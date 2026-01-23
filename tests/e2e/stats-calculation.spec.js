@@ -16,6 +16,10 @@ test.describe('Расчет статов', () => {
     // Ждем появления слотов экипировки
     await page.waitForSelector('.equipment-slot--weapon', { timeout: 10000 });
     
+    // Проверяем, что панель статов уже видна до изменений
+    const statsPanelBefore = page.locator('.stats-panel');
+    await expect(statsPanelBefore).toBeVisible({ timeout: 10000 });
+    
     // Открываем панель оружия
     await page.locator('.equipment-slot--weapon').click({ timeout: 5000 });
     
@@ -30,14 +34,18 @@ test.describe('Расчет статов', () => {
     await page.locator('.equip-panel__save').click({ timeout: 5000 });
 
     // Ждем закрытия панели
-    await page.waitForSelector('.equip-panel', { state: 'hidden', timeout: 5000 }).catch(() => {});
+    await page.waitForSelector('.equip-panel', { state: 'hidden', timeout: 10000 }).catch(() => {});
 
-    // Ждем обновления статов (дебаунс)
-    await page.waitForTimeout(1000);
+    // Ждем обновления статов (дебаунс + время на пересчет)
+    await page.waitForTimeout(2000);
 
-    // Проверяем, что статы обновились
+    // Проверяем, что панель статов все еще видна после обновления
     const statsPanel = page.locator('.stats-panel');
-    await expect(statsPanel).toBeVisible({ timeout: 5000 });
+    await expect(statsPanel).toBeVisible({ timeout: 10000 });
+    
+    // Дополнительно проверяем, что панель содержит контент
+    const statsPanelContent = page.locator('.stats-panel__title, .stats-panel__grid');
+    await expect(statsPanelContent.first()).toBeVisible({ timeout: 5000 });
   });
 
   test('должен рассчитывать ДПС', async ({ page }) => {

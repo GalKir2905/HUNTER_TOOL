@@ -117,8 +117,9 @@ describe('CalculationService', () => {
 
       const result = service._applyBaseLevels(base, baseLevels);
 
-      expect(result.attack).toBe(110); // 100 * 1.1 (blue = +10%)
-      expect(result.hp).toBe(1300); // 1000 * 1.3 (purple = +30%)
+      // Используем toBeCloseTo для чисел с плавающей точкой
+      expect(result.attack).toBeCloseTo(110, 5); // 100 * 1.1 (blue = +10%)
+      expect(result.hp).toBeCloseTo(1300, 5); // 1000 * 1.3 (purple = +30%)
     });
 
     it('должен игнорировать неизвестные уровни', () => {
