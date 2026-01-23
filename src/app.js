@@ -9,7 +9,7 @@ import { loggerService } from './services/LoggerService.js';
 import { configService } from './services/ConfigService.js';
 import { versionManager } from './services/VersionManager.js';
 import { HunterSelectorView } from './views/HunterSelectorView.js';
-import { Tabs } from './components/Tabs.js';
+import { NavigationTabs } from './components/NavigationTabs.js';
 import { EquipmentView } from './views/EquipmentView.js';
 import { BuffsView } from './views/BuffsView.js';
 import { GameStatsView } from './views/GameStatsView.js';
@@ -104,47 +104,25 @@ export class App {
      * Обновление пользовательского интерфейса
      */
     updateUI() {
-        const content = document.querySelector('.content');
-        if (content) {
-            content.innerHTML = `
-                <div class="welcome-message">
-                    <h2>Добро пожаловать!</h2>
-                    <p>Калькулятор статов охотников готов к работе.</p>
-                    <div class="app-status" style="margin-top: 20px; font-size: 0.9rem; color: var(--text-muted);">
-                        <p>✓ EventBus и базовые утилиты инициализированы</p>
-                        <p>✓ StorageService инициализирован (localStorage + IndexedDB)</p>
-                        <p>✓ LoggerService инициализирован (логи в IndexedDB)</p>
-                    </div>
-                    <div class="hunter-selector-container"></div>
-                    <div class="tabs-container"></div>
-                    <div class="view-container"></div>
-                </div>
+        // Инициализация новой навигации
+        this.initNavigation();
+        
+        // Инициализация основного контента
+        const mainContent = document.querySelector('.main-content .container .content');
+        if (mainContent) {
+            mainContent.innerHTML = `
+                <div class="hunter-selector-container"></div>
+                <div class="view-container"></div>
             `;
 
-            const selectorRoot = content.querySelector('.hunter-selector-container');
+            const selectorRoot = mainContent.querySelector('.hunter-selector-container');
             if (selectorRoot) {
                 this.hunterSelectorView = new HunterSelectorView(selectorRoot);
                 this.hunterSelectorView.init();
             }
 
-            const tabsRoot = content.querySelector('.tabs-container');
-            const viewRoot = content.querySelector('.view-container');
-
-            if (tabsRoot && viewRoot) {
-                const items = [
-                    { id: 'equipment', label: '🛡️ Экипировка' },
-                    { id: 'buffs', label: '📚 Все баффы' },
-                    { id: 'game-stats', label: '🎮 Статы с игры' },
-                    { id: 'new-items', label: '🎁 Новые шмотки' },
-                    { id: 'assignment', label: '🎯 Распределение охотников' }
-                ];
-
-                this.tabs = new Tabs(tabsRoot, items, (id) => {
-                    this.currentViewId = id;
-                    this.renderCurrentView(viewRoot);
-                });
-                this.tabs.init();
-
+            const viewRoot = mainContent.querySelector('.view-container');
+            if (viewRoot) {
                 this.views = {
                     equipment: new EquipmentView(viewRoot),
                     buffs: new BuffsView(viewRoot),
@@ -155,7 +133,71 @@ export class App {
 
                 this.renderCurrentView(viewRoot);
             }
+        } else {
+            // Fallback для старой структуры
+            const content = document.querySelector('.content');
+            if (content) {
+                content.innerHTML = `
+                    <div class="welcome-message">
+                        <h2>Добро пожаловать!</h2>
+                        <p>Калькулятор статов охотников готов к работе.</p>
+                        <div class="app-status" style="margin-top: 20px; font-size: 0.9rem; color: var(--color-text-muted);">
+                            <p>✓ EventBus и базовые утилиты инициализированы</p>
+                            <p>✓ StorageService инициализирован (localStorage + IndexedDB)</p>
+                            <p>✓ LoggerService инициализирован (логи в IndexedDB)</p>
+                        </div>
+                        <div class="hunter-selector-container"></div>
+                        <div class="view-container"></div>
+                    </div>
+                `;
+
+                const selectorRoot = content.querySelector('.hunter-selector-container');
+                if (selectorRoot) {
+                    this.hunterSelectorView = new HunterSelectorView(selectorRoot);
+                    this.hunterSelectorView.init();
+                }
+
+                const viewRoot = content.querySelector('.view-container');
+                if (viewRoot) {
+                    this.views = {
+                        equipment: new EquipmentView(viewRoot),
+                        buffs: new BuffsView(viewRoot),
+                        'game-stats': new GameStatsView(viewRoot),
+                        'new-items': new NewItemsView(viewRoot),
+                        assignment: new AssignmentView(viewRoot)
+                    };
+
+                    this.renderCurrentView(viewRoot);
+                }
+            }
         }
+    }
+    
+    /**
+     * Инициализация навигации
+     */
+    initNavigation() {
+        const tabs = [
+            { id: 'equipment', label: 'Экипировка', icon: '🛡️', badge: null },
+            { id: 'buffs', label: 'Баффы', icon: '⚡', badge: null },
+            { id: 'game-stats', label: 'Статы с игры', icon: '🎮', badge: null },
+            { id: 'new-items', label: 'Новые шмотки', icon: '🎁', badge: null },
+            { id: 'assignment', label: 'Распределение', icon: '🎯', badge: null }
+        ];
+        
+        this.navigationTabs = new NavigationTabs({
+            tabs: tabs,
+            activeTab: this.currentViewId,
+            onTabChange: (tabId) => {
+                this.currentViewId = tabId;
+                const viewRoot = document.querySelector('.view-container') || 
+                                document.querySelector('.main-content .container .content .view-container');
+                if (viewRoot) {
+                    this.renderCurrentView(viewRoot);
+                }
+            }
+        });
+        this.navigationTabs.init();
     }
 
     renderCurrentView(viewRoot) {

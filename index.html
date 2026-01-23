@@ -4,15 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Калькулятор статов охотников с расчетом ДПС и распределением по типам монстров">
-    <title>Калькулятор статов охотников</title>
+    <title>Калькулятор статов охотников | EVIL HUNTER TYCOON</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/styles/base.css">
+    <link rel="stylesheet" href="/src/styles/components.css">
+    <link rel="stylesheet" href="/src/styles/layout.css">
+    <link rel="stylesheet" href="/src/styles/animations.css">
     <link rel="stylesheet" href="/src/styles/main.css">
 </head>
 <body>
     <div id="app" role="main">
-        <div class="container">
-            <h1 class="title">Калькулятор статов охотников</h1>
-            <div class="content" role="region" aria-label="Основной контент приложения">
-                <p>Приложение загружается...</p>
+        <!-- NavigationTabs будет вставлено здесь -->
+        <main class="main-content">
+            <div class="container">
+                <div class="content-grid">
+                    <!-- CircleMenu будет здесь -->
+                    <div class="content">
+                        <!-- StatCards будут здесь -->
+                    </div>
+                </div>
+            </div>
+        </main>
+        <!-- Статус бар -->
+        <div class="status-bar" id="status-bar">
+            <div class="status-bar__left">
+                <div class="status-item">
+                    <span class="status-icon success"></span>
+                    <span class="status-text">✓ Сервисы инициализированы</span>
+                </div>
+            </div>
+            <div class="status-bar__right">
+                <!-- Дополнительные элементы статус-бара -->
             </div>
         </div>
     </div>
