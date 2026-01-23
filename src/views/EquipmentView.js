@@ -9,6 +9,7 @@ import { StatsPanel } from '../components/StatsPanel.js';
 import { WeakPointsPanel } from '../components/WeakPointsPanel.js';
 import { BaseLevelsPanel } from '../components/BaseLevelsPanel.js';
 import { DPSPanel } from '../components/DPSPanel.js';
+import { CircleMenu } from '../components/CircleMenu.js';
 import { hunterManager } from '../managers/HunterManager.js';
 
 const SLOT_CONFIG = [
@@ -42,6 +43,7 @@ export class EquipmentView {
     this.weakPointsPanel = null;
     this.baseLevelsPanel = null;
     this.dpsPanel = null;
+    this.circleMenu = null;
 
     // Подписываемся на переключение охотника для обновления UI
     eventBus.on('hunter:switched', this.handleHunterSwitched);
@@ -121,17 +123,7 @@ export class EquipmentView {
         <h3 class="view__title">🛡️ Экипировка</h3>
         <div class="equipment-layout">
           <div class="equipment-layout__circle">
-            <div class="equipment-circle">
-              <div class="equipment-circle__center">
-                <div class="equipment-circle__avatar">
-                  <span class="equipment-circle__avatar-icon">🎯</span>
-                  <span class="equipment-circle__avatar-label">Охотник</span>
-                </div>
-              </div>
-              <div class="equipment-circle__slots">
-                ${slotsHtml}
-              </div>
-            </div>
+            <div id="circle-menu-container-equipment"></div>
           </div>
           <div class="equipment-layout__stats">
             <div class="stats-panel-root"></div>
@@ -153,13 +145,33 @@ export class EquipmentView {
       </div>
     `;
 
-    this.rootEl.querySelectorAll('.equipment-slot').forEach((btn) => {
-      btn.addEventListener('click', this.handleSlotClick);
-    });
-
     this.rootEl.querySelectorAll('.extra-slot').forEach((btn) => {
       btn.addEventListener('click', this.handleExtraSlotClick);
     });
+    
+    // Инициализация кругового меню
+    const circleMenuContainer = this.rootEl.querySelector('#circle-menu-container-equipment');
+    if (circleMenuContainer) {
+      // Преобразуем SLOT_CONFIG в формат для CircleMenu
+      const menuItems = SLOT_CONFIG.map(slot => ({
+        id: slot.id,
+        label: slot.label,
+        icon: this.getSlotIcon(slot.id),
+        equipped: null
+      }));
+      
+      this.circleMenu = new CircleMenu(circleMenuContainer, {
+        items: menuItems,
+        onItemSelect: (itemId, item) => {
+          // Эмитим событие для открытия панели деталей
+          eventBus.emit('equipment:slot:click', { slotId: itemId });
+        },
+        onEquipmentChange: (slotId, equipment) => {
+          // Обработка изменения экипировки
+          this.handleEquipmentChanged(slotId, equipment);
+        }
+      });
+    }
 
     const panelRoot = this.rootEl.querySelector('.equip-panel-root');
     if (panelRoot) {
@@ -211,6 +223,32 @@ export class EquipmentView {
 
     // Эмитим событие, которое на Шаге 11 откроет панель деталей предмета
     eventBus.emit('equipment:slot:click', { slotId });
+  }
+  
+  handleEquipmentChanged(slotId, equipment) {
+    // Обработка изменения экипировки через круговое меню
+    const hunter = hunterManager.getCurrentHunter();
+    if (hunter) {
+      // Здесь можно обновить данные охотника
+      console.log(`Equipment changed for ${slotId}:`, equipment);
+      
+      // Эмитим событие для обновления статов
+      eventBus.emit('equipment:changed', { slotId, equipment });
+    }
+  }
+  
+  getSlotIcon(slotId) {
+    const icons = {
+      'helmet': '🪖',
+      'armor': '🎽',
+      'gloves': '🧤',
+      'boots': '👢',
+      'belt': '🎗️',
+      'ring': '💍',
+      'weapon': '⚔️',
+      'necklace': '📿'
+    };
+    return icons[slotId] || '📦';
   }
 }
 

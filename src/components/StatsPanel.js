@@ -13,6 +13,7 @@
 
 import { eventBus } from '../utils/eventBus.js';
 import { formatNumber, formatPercent } from '../utils/helpers.js';
+import { StatCard } from './StatCard.js';
 
 const STATS_CONFIG = [
   { key: 'hp', label: 'ОЗ', format: 'number', decimals: 0, cap: null },
@@ -35,6 +36,7 @@ export class StatsPanel {
   constructor(rootEl) {
     this.rootEl = rootEl;
     this.currentStats = null;
+    this.statCard = null;
 
     this.handleStatsCalculated = this.handleStatsCalculated.bind(this);
 
@@ -104,42 +106,86 @@ export class StatsPanel {
   render() {
     if (!this.rootEl) return;
 
-    const statsHtml = STATS_CONFIG.map(stat => {
+    const stats = STATS_CONFIG.map(stat => {
       const value = this.currentStats?.[stat.key] ?? 0;
       const formatted = this.formatStatValue(stat.key, value);
       const capStatus = this.getCapStatus(stat.key, value);
-
-      let borderClass = 'stats-card--default';
-      let capIndicator = '';
-
+      
+      // Определяем тренд и прогресс
+      let trend = null;
+      let progress = null;
+      
       if (capStatus === 'at-cap') {
-        borderClass = 'stats-card--at-cap';
-        capIndicator = '<span class="stats-card__cap-indicator">✓</span>';
+        trend = 'up';
+        progress = { percentage: 100, color: 'emerald', label: 'На максимуме' };
       } else if (capStatus === 'over-cap') {
-        borderClass = 'stats-card--over-cap';
-        capIndicator = '<span class="stats-card__cap-indicator">⚠</span>';
+        trend = 'down';
+        progress = { percentage: 100, color: 'amber', label: 'Превышение' };
       } else if (capStatus === 'below-cap') {
-        borderClass = 'stats-card--below-cap';
+        trend = 'down';
+        if (stat.cap?.max) {
+          progress = { 
+            percentage: (value / stat.cap.max) * 100, 
+            color: 'sapphire', 
+            label: `${Math.round((value / stat.cap.max) * 100)}%` 
+          };
+        }
       }
 
-      return `
-        <div class="stats-card ${borderClass}">
-          <div class="stats-card__label">${stat.label}</div>
-          <div class="stats-card__value">
-            ${formatted}
-            ${capIndicator}
-          </div>
-        </div>
-      `;
-    }).join('');
+      return {
+        id: stat.key,
+        label: stat.label,
+        value: formatted,
+        trend: trend,
+        progress: progress
+      };
+    });
 
-    this.rootEl.innerHTML = `
-      <div class="stats-panel">
-        <h4 class="stats-panel__title">Итоговые статы</h4>
-        <div class="stats-panel__grid">
-          ${statsHtml}
-        </div>
-      </div>
-    `;
+    // Создаем или обновляем StatCard
+    if (!this.statCard) {
+      this.statCard = new StatCard({
+        id: 'stats-panel-card',
+        title: '🎯 Итоговые статы',
+        stats: stats,
+        columns: 3,
+        highlight: true,
+        onAction: (action) => {
+          if (action === 'export') {
+            this.exportStats();
+          } else if (action === 'refresh') {
+            eventBus.emit('stats:recalculate');
+          }
+        }
+      });
+      
+      this.statCard.mount(this.rootEl);
+    } else {
+      this.statCard.updateStats(stats);
+    }
+  }
+  
+  /**
+   * Экспорт статов
+   */
+  exportStats() {
+    if (!this.currentStats) return;
+    
+    const data = {
+      stats: this.currentStats,
+      timestamp: new Date().toISOString()
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: 'application/json'
+    });
+    
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `hunter-stats-${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 }

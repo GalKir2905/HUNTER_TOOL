@@ -14,6 +14,7 @@
 import { calculationService } from '../services/CalculationService.js';
 import { hunterManager } from '../managers/HunterManager.js';
 import { formatNumber } from '../utils/helpers.js';
+import { StatCard } from './StatCard.js';
 
 export class DPSPanel {
   /**
@@ -23,6 +24,7 @@ export class DPSPanel {
     this.rootEl = rootEl;
     this.isCalculating = false;
     this.result = null;
+    this.statCard = null;
 
     this.handleSubmit = this.handleSubmit.bind(this);
   }

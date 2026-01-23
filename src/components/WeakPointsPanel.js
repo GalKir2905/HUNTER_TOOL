@@ -11,6 +11,7 @@
 
 import { eventBus } from '../utils/eventBus.js';
 import { formatNumber, formatPercent } from '../utils/helpers.js';
+import { StatCard } from './StatCard.js';
 
 const STATS_WITH_CAPS = [
   { key: 'crit', label: 'Крит', format: 'percent', cap: { max: 100 } },
@@ -25,6 +26,7 @@ export class WeakPointsPanel {
   constructor(rootEl) {
     this.rootEl = rootEl;
     this.currentStats = null;
+    this.statCard = null;
 
     this.handleStatsCalculated = this.handleStatsCalculated.bind(this);
 
@@ -110,54 +112,51 @@ export class WeakPointsPanel {
       return this.isWeakPoint(stat.key, value);
     });
 
-    if (weakPoints.length === 0) {
-      this.rootEl.innerHTML = `
-        <div class="weak-points-panel">
-          <h4 class="weak-points-panel__title">Слабые места</h4>
-          <div class="weak-points-panel__empty">
-            <span class="weak-points-panel__empty-icon">✓</span>
-            <p class="weak-points-panel__empty-text">Все статы на максимуме!</p>
-          </div>
-        </div>
-      `;
-      return;
+    const stats = weakPoints.length === 0 
+      ? [{
+          id: 'no-weak',
+          label: 'Слабых мест нет',
+          value: '🎉',
+          description: 'Все характеристики в норме',
+          trend: 'up'
+        }]
+      : weakPoints.map(stat => {
+          const value = this.currentStats?.[stat.key] ?? 0;
+          const formatted = this.formatValue(stat.key, value);
+          const progress = this.getCapProgress(stat.key, value);
+
+          const capInfo = stat.cap.max !== undefined
+            ? `Максимум: ${stat.cap.max}${stat.format === 'percent' ? '%' : ''}`
+            : `Минимум: ${stat.cap.min}${stat.format === 'time' ? 'с' : ''}`;
+
+          return {
+            id: stat.key,
+            label: stat.label,
+            value: formatted,
+            description: capInfo,
+            trend: 'down',
+            progress: {
+              percentage: progress || 0,
+              color: progress < 50 ? 'amber' : 'sapphire',
+              label: `${Math.round(progress || 0)}% до цели`
+            }
+          };
+        });
+
+    // Создаем или обновляем StatCard
+    if (!this.statCard) {
+      this.statCard = new StatCard({
+        id: 'weak-points-card',
+        title: '⚠️ Слабые места',
+        stats: stats,
+        columns: 2,
+        footer: weakPoints.length > 0 ? 'Рекомендуется улучшить эти характеристики' : ''
+      });
+      
+      this.statCard.mount(this.rootEl);
+    } else {
+      this.statCard.updateStats(stats);
+      this.statCard.setFooter(weakPoints.length > 0 ? 'Рекомендуется улучшить эти характеристики' : '');
     }
-
-    const weakPointsHtml = weakPoints.map(stat => {
-      const value = this.currentStats?.[stat.key] ?? 0;
-      const formatted = this.formatValue(stat.key, value);
-      const progress = this.getCapProgress(stat.key, value);
-
-      const capInfo = stat.cap.max !== undefined
-        ? `Максимум: ${stat.cap.max}${stat.format === 'percent' ? '%' : ''}`
-        : `Минимум: ${stat.cap.min}${stat.format === 'time' ? 'с' : ''}`;
-
-      return `
-        <div class="weak-point-card">
-          <div class="weak-point-card__header">
-            <span class="weak-point-card__label">${stat.label}</span>
-            <span class="weak-point-card__value">${formatted}</span>
-          </div>
-          <div class="weak-point-card__progress">
-            <div class="weak-point-card__progress-bar">
-              <div 
-                class="weak-point-card__progress-fill" 
-                style="width: ${progress}%"
-              ></div>
-            </div>
-            <span class="weak-point-card__cap-info">${capInfo}</span>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    this.rootEl.innerHTML = `
-      <div class="weak-points-panel">
-        <h4 class="weak-points-panel__title">Слабые места</h4>
-        <div class="weak-points-panel__list">
-          ${weakPointsHtml}
-        </div>
-      </div>
-    `;
   }
 }
