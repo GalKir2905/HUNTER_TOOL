@@ -98,6 +98,15 @@ function createDefaultHunter(id) {
     baseLevels: createDefaultBaseLevels(),
     equipment: createEmptyEquipment(),
 
+    // Дополнительные слоты экипировки
+    extraSlots: {
+      weaponCostume: '', // '' | 'weapon'
+      clothingCostume: '', // '' | 'clothing'
+      wings: '', // '' | 'wings'
+      medal: '', // '' | 'best' | 'high'
+      pet: '' // '' | 'pet'
+    },
+
     buffs: {},
     personalPetsStats: [],
     hunterBuffs: [],

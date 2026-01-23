@@ -1,9 +1,16 @@
 /**
- * CalculationService - сервис расчета статов охотников
- * Базовая версия без кэширования и дебаунсинга
+ * CalculationService - сервис расчета статов охотников.
+ *
+ * Возможности:
+ * - Расчет итоговых статов по данным охотника и его экипировке
+ * - Расчет УРН (урон в секунду) на основе атаки и скорости атаки
+ * - Кэширование результатов по hunterId
+ * - Дебаунсинг пересчета (300ms) при изменении данных
+ * - Эмит события `stats:calculated` через EventBus
  */
 
 import { hunterManager } from '../managers/HunterManager.js';
+import { eventBus } from '../utils/eventBus.js';
 import { clamp, isValidNumber, toNumber } from '../utils/helpers.js';
 
 // Статы, которые рассчитываются по формуле: базовое * (1 + сумма_процентов / 100)
@@ -24,15 +31,86 @@ const CAPS = {
 
 export class CalculationService {
   constructor() {
-    // Пока без кэширования и дебаунсинга
+    /**
+     * Кэш результатов: Map<hunterId, stats>
+     */
+    this.cache = new Map();
+
+    /**
+     * Таймеры дебаунса: Map<hunterId, timeoutId>
+     */
+    this.debounceTimers = new Map();
+
+    /**
+     * Задержка дебаунса пересчета (мс)
+     */
+    this.debounceDelay = 300;
+
+    // Подписываемся на изменения экипировки
+    eventBus.on('equipment:changed', ({ hunterId }) => {
+      if (!hunterId) return;
+      this.invalidateCache(hunterId);
+      this.scheduleRecalculate(hunterId);
+    });
+
+    // Подписываемся на изменения базовых статов (включая уровни)
+    eventBus.on('hunter:updated', ({ hunterId }) => {
+      if (!hunterId) return;
+      this.invalidateCache(hunterId);
+      this.scheduleRecalculate(hunterId);
+    });
+  }
+
+  /**
+   * Применение модификаторов от уровней базовых статов
+   * @param {Object} base - Базовые статы
+   * @param {Object} baseLevels - Уровни статов ('white' | 'blue' | 'orange' | 'purple')
+   * @returns {Object} Базовые статы с примененными модификаторами уровней
+   */
+  _applyBaseLevels(base, baseLevels) {
+    if (!baseLevels || typeof baseLevels !== 'object') {
+      return base;
+    }
+
+    // Модификаторы для каждого уровня (в процентах)
+    const LEVEL_MODIFIERS = {
+      white: 0,   // Базовое значение
+      blue: 10,   // +10%
+      orange: 20, // +20%
+      purple: 30  // +30%
+    };
+
+    const result = { ...base };
+
+    // Применяем модификаторы уровней к каждому стату
+    for (const [statKey, level] of Object.entries(baseLevels)) {
+      if (!(statKey in result)) continue;
+
+      const modifier = LEVEL_MODIFIERS[level] || 0;
+      const baseValue = toNumber(result[statKey], 0);
+
+      // Применяем процентный модификатор
+      result[statKey] = baseValue * (1 + modifier / 100);
+    }
+
+    return result;
   }
 
   /**
    * Расчет итоговых статов охотника
    * @param {string} hunterId - ID охотника
+   * @param {Object} options
+   * @param {boolean} [options.useCache=true] - использовать ли кэш
+   * @param {boolean} [options.emit=false] - эмитить ли событие `stats:calculated`
    * @returns {Object} Объект с итоговыми статами
    */
-  calculateStats(hunterId) {
+  calculateStats(hunterId, options = {}) {
+    const { useCache = true, emit = false } = options;
+
+    if (useCache && this.cache.has(hunterId)) {
+      return this.cache.get(hunterId);
+    }
+
     const hunter = hunterManager.getHunter(hunterId);
     if (!hunter) {
       throw new Error(`Охотник с ID "${hunterId}" не найден`);
@@ -41,11 +119,14 @@ export class CalculationService {
     // Начинаем с базовых статов
     const base = { ...hunter.base };
 
+    // Применяем модификаторы от уровней базовых статов
+    const baseWithLevels = this._applyBaseLevels(base, hunter.baseLevels);
+
     // Собираем все модификаторы из экипировки
     const modifiers = this._collectModifiers(hunter);
 
-    // Применяем положительные модификаторы
-    const afterPositive = this._applyPositiveModifiers(base, modifiers);
+    // Применяем положительные модификаторы (используем baseWithLevels вместо base)
+    const afterPositive = this._applyPositiveModifiers(baseWithLevels, modifiers);
 
     // Применяем отрицательные модификаторы
     const afterNegative = this._applyNegativeModifiers(afterPositive, modifiers);
@@ -53,7 +134,54 @@ export class CalculationService {
     // Применяем капы
     const final = this._applyCaps(afterNegative);
 
+    // Рассчитываем УРН (урон в секунду) на основе итоговой атаки и скорости атаки
+    final.urn = this._calculateUrn(final);
+
+    // Сохраняем в кэш
+    this.cache.set(hunterId, final);
+
+    if (emit) {
+      eventBus.emit('stats:calculated', { hunterId, stats: final });
+    }
+
     return final;
+  }
+
+  /**
+   * Инвалидация кэша для конкретного охотника или всех
+   * @param {string} [hunterId] - если не указан, очищается весь кэш
+   */
+  invalidateCache(hunterId) {
+    if (hunterId) {
+      this.cache.delete(hunterId);
+    } else {
+      this.cache.clear();
+    }
+  }
+
+  /**
+   * Запланировать пересчет статов с дебаунсом
+   * @param {string} hunterId
+   */
+  scheduleRecalculate(hunterId) {
+    if (!hunterId) return;
+
+    const existingTimer = this.debounceTimers.get(hunterId);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+    }
+
+    const timerId = setTimeout(() => {
+      this.debounceTimers.delete(hunterId);
+      try {
+        this.calculateStats(hunterId, { useCache: false, emit: true });
+      } catch (error) {
+        // На этом уровне просто логируем в консоль, чтобы не падало приложение
+        console.error('Ошибка при пересчете статов:', error);
+      }
+    }, this.debounceDelay);
+
+    this.debounceTimers.set(hunterId, timerId);
   }
 
   /**
@@ -207,6 +335,25 @@ export class CalculationService {
   }
 
   /**
+   * Расчет УРН (урона в секунду) по итоговым статам
+   * @param {Object} stats - Итоговые статы (после капов)
+   * @returns {number} Урон в секунду
+   */
+  _calculateUrn(stats) {
+    const attack = toNumber(stats.attack, 0);
+    const attackSpeed = toNumber(stats.attackSpeed, 0);
+
+    if (attack <= 0 || attackSpeed <= 0) {
+      return 0;
+    }
+
+    // Предполагаем, что attackSpeed - это время одной атаки в секундах,
+    // поэтому УРН (DPS) = урон / время_атаки
+    const dps = attack / attackSpeed;
+    return dps > 0 ? dps : 0;
+  }
+
+  /**
    * Применение положительных модификаторов
    * @param {Object} base - Базовые статы
    * @param {Object} modifiers - Модификаторы
@@ -286,6 +433,65 @@ export class CalculationService {
     }
 
     return result;
+  }
+
+  /**
+   * Расчет ДПС с симуляцией боя
+   * @param {string} hunterId
+   * @param {Object} options
+   * @param {number} [options.testCount=10]
+   * @param {number} [options.testDuration=180] - длительность боя в секундах
+   * @returns {{ average: number, min: number, max: number }}
+   */
+  calculateDPS(hunterId, options = {}) {
+    const testCount = Number.isFinite(options.testCount) && options.testCount > 0
+      ? Math.floor(options.testCount)
+      : 10;
+    const testDuration = Number.isFinite(options.testDuration) && options.testDuration > 0
+      ? options.testDuration
+      : 180;
+
+    // Используем уже рассчитанные статы (без эмита события)
+    const stats = this.calculateStats(hunterId, { useCache: false, emit: false });
+
+    const attack = toNumber(stats.attack, 0);
+    const critChance = clamp(toNumber(stats.crit, 0), 0, 100) / 100;
+    const attackSpeed = toNumber(stats.attackSpeed, 0);
+
+    if (attack <= 0 || attackSpeed <= 0 || testCount <= 0 || testDuration <= 0) {
+      return { average: 0, min: 0, max: 0 };
+    }
+
+    const critMultiplier = 2.0; // Допущение: критический удар наносит 200% урона
+    const attacksPerSecond = 1 / attackSpeed;
+    const attacksPerTest = Math.max(1, Math.floor(testDuration * attacksPerSecond));
+
+    let sumDps = 0;
+    let minDps = Number.POSITIVE_INFINITY;
+    let maxDps = 0;
+
+    for (let i = 0; i < testCount; i++) {
+      let totalDamage = 0;
+
+      for (let j = 0; j < attacksPerTest; j++) {
+        const isCrit = Math.random() < critChance;
+        const hitDamage = isCrit ? attack * critMultiplier : attack;
+        totalDamage += hitDamage;
+      }
+
+      const dps = totalDamage / testDuration;
+      sumDps += dps;
+      if (dps < minDps) minDps = dps;
+      if (dps > maxDps) maxDps = dps;
+    }
+
+    const average = testCount > 0 ? sumDps / testCount : 0;
+
+    return {
+      average,
+      min: Number.isFinite(minDps) ? minDps : 0,
+      max: Number.isFinite(maxDps) ? maxDps : 0
+    };
   }
 }
 

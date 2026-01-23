@@ -31,21 +31,29 @@ export class Tabs {
   render() {
     const tabsHtml = this.items
       .map(
-        (item) => `
+        (item) => {
+          const isActive = item.id === this.activeId;
+          return `
         <button
-          class="tabs__tab ${item.id === this.activeId ? 'tabs__tab--active' : ''}"
+          class="tabs__tab ${isActive ? 'tabs__tab--active' : ''}"
           data-tab-id="${item.id}"
           type="button"
+          role="tab"
+          aria-selected="${isActive ? 'true' : 'false'}"
+          aria-controls="tabpanel-${item.id}"
+          id="tab-${item.id}"
+          tabindex="${isActive ? '0' : '-1'}"
         >
           ${item.label}
         </button>
-      `
+      `;
+        }
       )
       .join('');
 
     this.rootEl.innerHTML = `
       <div class="tabs">
-        <div class="tabs__list">
+        <div class="tabs__list" role="tablist" aria-label="Навигация по вкладкам">
           ${tabsHtml}
         </div>
       </div>
@@ -73,8 +81,12 @@ export class Tabs {
       const btnId = btn.getAttribute('data-tab-id');
       if (btnId === id) {
         btn.classList.add('tabs__tab--active');
+        btn.setAttribute('aria-selected', 'true');
+        btn.setAttribute('tabindex', '0');
       } else {
         btn.classList.remove('tabs__tab--active');
+        btn.setAttribute('aria-selected', 'false');
+        btn.setAttribute('tabindex', '-1');
       }
     });
   }

@@ -3,6 +3,13 @@
  */
 
 import { eventBus } from '../utils/eventBus.js';
+import { EquipmentDetailPanel } from '../components/EquipmentDetailPanel.js';
+import { ExtraSlotPanel } from '../components/ExtraSlotPanel.js';
+import { StatsPanel } from '../components/StatsPanel.js';
+import { WeakPointsPanel } from '../components/WeakPointsPanel.js';
+import { BaseLevelsPanel } from '../components/BaseLevelsPanel.js';
+import { DPSPanel } from '../components/DPSPanel.js';
+import { hunterManager } from '../managers/HunterManager.js';
 
 const SLOT_CONFIG = [
   { id: 'helmet', label: 'Шлем' },
@@ -15,10 +22,63 @@ const SLOT_CONFIG = [
   { id: 'necklace', label: 'Ожерелье' }
 ];
 
+const EXTRA_SLOTS_CONFIG = [
+  { id: 'weaponCostume', label: 'Костюм оружия', icon: '⚔️' },
+  { id: 'clothingCostume', label: 'Костюм одежды', icon: '👕' },
+  { id: 'wings', label: 'Крылья', icon: '🦋' },
+  { id: 'medal', label: 'Медаль', icon: '🏅' },
+  { id: 'pet', label: 'Питомец', icon: '🐾' }
+];
+
 export class EquipmentView {
   constructor(rootEl) {
     this.rootEl = rootEl;
     this.handleSlotClick = this.handleSlotClick.bind(this);
+    this.handleExtraSlotClick = this.handleExtraSlotClick.bind(this);
+    this.handleHunterSwitched = this.handleHunterSwitched.bind(this);
+    this.detailPanel = null;
+    this.extraSlotPanel = null;
+    this.statsPanel = null;
+    this.weakPointsPanel = null;
+    this.baseLevelsPanel = null;
+    this.dpsPanel = null;
+
+    // Подписываемся на переключение охотника для обновления UI
+    eventBus.on('hunter:switched', this.handleHunterSwitched);
+  }
+
+  handleHunterSwitched() {
+    // Перерисовываем только секцию дополнительных слотов
+    const extraSlotsSection = this.rootEl?.querySelector('.extra-slots-section');
+    if (extraSlotsSection) {
+      const hunter = hunterManager.getCurrentHunter();
+      const extraSlots = hunter?.extraSlots || {};
+
+      const extraSlotsHtml = EXTRA_SLOTS_CONFIG.map((slot) => {
+        const value = extraSlots[slot.id] || '';
+        const hasValue = value !== '';
+        return `
+          <button
+            class="extra-slot ${hasValue ? 'extra-slot--active' : ''}"
+            data-slot-id="${slot.id}"
+            type="button"
+            title="${slot.label}"
+          >
+            <span class="extra-slot__icon">${slot.icon}</span>
+            <span class="extra-slot__label">${slot.label}</span>
+            ${hasValue ? '<span class="extra-slot__indicator">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const grid = extraSlotsSection.querySelector('.extra-slots-grid');
+      if (grid) {
+        grid.innerHTML = extraSlotsHtml;
+        grid.querySelectorAll('.extra-slot').forEach((btn) => {
+          btn.addEventListener('click', this.handleExtraSlotClick);
+        });
+      }
+    }
   }
 
   render() {
@@ -36,26 +96,112 @@ export class EquipmentView {
       `;
     }).join('');
 
+    const hunter = hunterManager.getCurrentHunter();
+    const extraSlots = hunter?.extraSlots || {};
+
+    const extraSlotsHtml = EXTRA_SLOTS_CONFIG.map((slot) => {
+      const value = extraSlots[slot.id] || '';
+      const hasValue = value !== '';
+      return `
+        <button
+          class="extra-slot ${hasValue ? 'extra-slot--active' : ''}"
+          data-slot-id="${slot.id}"
+          type="button"
+          title="${slot.label}"
+        >
+          <span class="extra-slot__icon">${slot.icon}</span>
+          <span class="extra-slot__label">${slot.label}</span>
+          ${hasValue ? '<span class="extra-slot__indicator">✓</span>' : ''}
+        </button>
+      `;
+    }).join('');
+
     this.rootEl.innerHTML = `
       <div class="view view--equipment">
         <h3 class="view__title">🛡️ Экипировка</h3>
-        <div class="equipment-circle">
-          <div class="equipment-circle__center">
-            <div class="equipment-circle__avatar">
-              <span class="equipment-circle__avatar-icon">🎯</span>
-              <span class="equipment-circle__avatar-label">Охотник</span>
+        <div class="equipment-layout">
+          <div class="equipment-layout__circle">
+            <div class="equipment-circle">
+              <div class="equipment-circle__center">
+                <div class="equipment-circle__avatar">
+                  <span class="equipment-circle__avatar-icon">🎯</span>
+                  <span class="equipment-circle__avatar-label">Охотник</span>
+                </div>
+              </div>
+              <div class="equipment-circle__slots">
+                ${slotsHtml}
+              </div>
             </div>
           </div>
-          <div class="equipment-circle__slots">
-            ${slotsHtml}
+          <div class="equipment-layout__stats">
+            <div class="stats-panel-root"></div>
+            <div class="weak-points-panel-root"></div>
+            <div class="dps-panel-root"></div>
           </div>
         </div>
+        <div class="base-levels-section">
+          <div class="base-levels-panel-root"></div>
+        </div>
+        <div class="extra-slots-section">
+          <h4 class="extra-slots-section__title">Дополнительные слоты</h4>
+          <div class="extra-slots-grid">
+            ${extraSlotsHtml}
+          </div>
+        </div>
+        <div class="equip-panel-root"></div>
+        <div class="extra-slot-panel-root"></div>
       </div>
     `;
 
     this.rootEl.querySelectorAll('.equipment-slot').forEach((btn) => {
       btn.addEventListener('click', this.handleSlotClick);
     });
+
+    this.rootEl.querySelectorAll('.extra-slot').forEach((btn) => {
+      btn.addEventListener('click', this.handleExtraSlotClick);
+    });
+
+    const panelRoot = this.rootEl.querySelector('.equip-panel-root');
+    if (panelRoot) {
+      this.detailPanel = new EquipmentDetailPanel(panelRoot);
+    }
+
+    const extraSlotPanelRoot = this.rootEl.querySelector('.extra-slot-panel-root');
+    if (extraSlotPanelRoot) {
+      this.extraSlotPanel = new ExtraSlotPanel(extraSlotPanelRoot);
+    }
+
+    const statsRoot = this.rootEl.querySelector('.stats-panel-root');
+    if (statsRoot) {
+      this.statsPanel = new StatsPanel(statsRoot);
+      this.statsPanel.render();
+    }
+
+    const weakPointsRoot = this.rootEl.querySelector('.weak-points-panel-root');
+    if (weakPointsRoot) {
+      this.weakPointsPanel = new WeakPointsPanel(weakPointsRoot);
+      this.weakPointsPanel.render();
+    }
+
+    const dpsRoot = this.rootEl.querySelector('.dps-panel-root');
+    if (dpsRoot) {
+      this.dpsPanel = new DPSPanel(dpsRoot);
+      this.dpsPanel.render();
+    }
+
+    const baseLevelsRoot = this.rootEl.querySelector('.base-levels-panel-root');
+    if (baseLevelsRoot) {
+      this.baseLevelsPanel = new BaseLevelsPanel(baseLevelsRoot);
+      this.baseLevelsPanel.render();
+    }
+  }
+
+  handleExtraSlotClick(event) {
+    const btn = event.currentTarget;
+    const slotId = btn.getAttribute('data-slot-id');
+    if (!slotId) return;
+
+    eventBus.emit('extra-slot:click', { slotId });
   }
 
   handleSlotClick(event) {

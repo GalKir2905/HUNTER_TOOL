@@ -46,7 +46,11 @@ export class HunterSelectorView {
         <label class="hunter-selector__label" for="hunter-select">
           Текущий охотник:
         </label>
-        <select id="hunter-select" class="hunter-selector__select">
+        <select 
+          id="hunter-select" 
+          class="hunter-selector__select"
+          aria-label="Выбор охотника"
+        >
           ${optionsHtml}
         </select>
       </div>
