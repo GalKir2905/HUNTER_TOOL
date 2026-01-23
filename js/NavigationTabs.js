@@ -154,7 +154,7 @@ class NavigationTabs {
                         badgeElement.textContent = badge;
                     } else {
                         const badgeSpan = document.createElement('span');
-                        badgeSpan.className = 'tab-badge');
+                        badgeSpan.className = 'tab-badge';
                         badgeSpan.textContent = badge;
                         tabElement.appendChild(badgeSpan);
                     }
