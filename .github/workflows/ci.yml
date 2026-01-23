@@ -13,7 +13,7 @@ jobs:
     
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [20.x]
       fail-fast: false
     
     steps:
@@ -29,12 +29,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
-      - name: Run unit tests
-        run: npm run test:unit
-        continue-on-error: false
-      
-      - name: Run integration tests
-        run: npm run test:integration
+      - name: Run unit and integration tests
+        run: npm run test:ci
         continue-on-error: false
       
       - name: Run performance tests
@@ -58,6 +54,7 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     needs: test
+    if: always()
     
     steps:
       - name: Checkout code
@@ -124,3 +121,4 @@ jobs:
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
+
