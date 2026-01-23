@@ -1,0 +1,339 @@
+# Page snapshot
+
+```yaml
+- main [ref=e2]:
+  - navigation [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]: ⚔️
+        - heading "Калькулятор статов" [level=1] [ref=e7]
+      - generic [ref=e8]:
+        - generic [ref=e9]: 🛡️ Экипировка
+        - generic [ref=e10]: ⚡ Баффы
+        - generic [ref=e11]: 🎮 Статы с игры
+        - generic [ref=e12]: 🎁 Новые шмотки
+        - generic [ref=e13]: 🎯 Распределение
+      - generic [ref=e14]:
+        - button "📥" [ref=e15]
+        - button "⚙️" [ref=e16]
+  - main [ref=e17]:
+    - generic [ref=e18]:
+      - heading "⚔️ Калькулятор статов охотников" [level=1] [ref=e19]
+      - generic [ref=e21]:
+        - generic "Шлем" [ref=e22] [cursor=pointer]: 🪖
+        - generic "Плечи" [ref=e23] [cursor=pointer]: 🛡️
+        - generic "Нагрудник" [ref=e24] [cursor=pointer]: 👕
+        - generic "Перчатки" [ref=e25] [cursor=pointer]: 🧤
+        - generic "Оружие" [ref=e26] [cursor=pointer]: ⚔️
+        - generic "Пояс" [ref=e27] [cursor=pointer]: 🎗️
+        - generic "Поножи" [ref=e28] [cursor=pointer]: 👖
+        - generic "Сапоги" [ref=e29] [cursor=pointer]: 👢
+        - generic [ref=e30]: ⚔️
+      - region "Основной контент приложения" [ref=e31]:
+        - generic [ref=e33]:
+          - generic [ref=e34]: "Текущий охотник:"
+          - combobox "Выбор охотника" [ref=e35]:
+            - option "Охотник 1" [selected]
+            - option "Охотник 2"
+            - option "Охотник 3"
+            - option "Охотник 4"
+            - option "Охотник 5"
+            - option "Охотник 6"
+            - option "Охотник 7"
+            - option "Охотник 8"
+            - option "Охотник 9"
+            - option "Охотник 10"
+            - option "Охотник 11"
+            - option "Охотник 12"
+            - option "Охотник 13"
+            - option "Охотник 14"
+            - option "Охотник 15"
+            - option "Охотник 16"
+            - option "Охотник 17"
+            - option "Охотник 18"
+            - option "Охотник 19"
+            - option "Охотник 20"
+            - option "Охотник 21"
+            - option "Охотник 22"
+        - generic [ref=e37]:
+          - heading "🛡️ Экипировка" [level=3] [ref=e38]
+          - generic [ref=e39]:
+            - generic [ref=e43]:
+              - generic [ref=e44]:
+                - generic [ref=e45]: 🪖
+                - generic [ref=e46]: Шлем
+              - generic [ref=e47]:
+                - generic [ref=e48]: 🎽
+                - generic [ref=e49]: Броня
+              - generic [ref=e50]:
+                - generic [ref=e51]: 🧤
+                - generic [ref=e52]: Перчатки
+              - generic [ref=e53]:
+                - generic [ref=e54]: 👢
+                - generic [ref=e55]: Ботинки
+              - generic [ref=e56]:
+                - generic [ref=e57]: 🎗️
+                - generic [ref=e58]: Пояс
+              - generic [ref=e59]:
+                - generic [ref=e60]: 💍
+                - generic [ref=e61]: Кольцо
+              - generic [ref=e62]:
+                - generic [ref=e63]: ⚔️
+                - generic [ref=e64]: Оружие
+              - generic [ref=e65]:
+                - generic [ref=e66]: 📿
+                - generic [ref=e67]: Ожерелье
+              - generic [ref=e69]:
+                - generic [ref=e70]: 🎯
+                - generic [ref=e71]: Выберите слот
+            - generic [ref=e72]:
+              - generic [ref=e74]:
+                - generic [ref=e75]:
+                  - heading "🎯 Итоговые статы" [level=3] [ref=e76]
+                  - button "📥" [ref=e78]
+                - generic [ref=e80]:
+                  - generic [ref=e81]:
+                    - generic [ref=e82]: ОЗ
+                    - generic [ref=e83]: "0"
+                  - generic [ref=e84]:
+                    - generic [ref=e85]: Сытость
+                    - generic [ref=e86]: "0"
+                  - generic [ref=e87]:
+                    - generic [ref=e88]: Настроение
+                    - generic [ref=e89]: "0"
+                  - generic [ref=e90]:
+                    - generic [ref=e91]: Выносливость
+                    - generic [ref=e92]: "0"
+                  - generic [ref=e93]:
+                    - generic [ref=e94]: Атака
+                    - generic [ref=e95]: "0"
+                  - generic [ref=e96]:
+                    - generic [ref=e97]: Защита
+                    - generic [ref=e98]: "0"
+                  - generic [ref=e99]:
+                    - generic [ref=e100]: Крит
+                    - generic [ref=e101]: 0,0%
+                    - generic [ref=e103]: 0%
+                  - generic [ref=e104]:
+                    - generic [ref=e105]: Скорость атаки
+                    - generic [ref=e106]: 0,00с
+                    - generic [ref=e108]: Превышение
+                  - generic [ref=e109]:
+                    - generic [ref=e110]: Уклонение
+                    - generic [ref=e111]: 0,0%
+                    - generic [ref=e113]: 0%
+                  - generic [ref=e114]:
+                    - generic [ref=e115]: УРН
+                    - generic [ref=e116]: 0,0
+              - generic [ref=e118]:
+                - heading "⚠️ Слабые места" [level=3] [ref=e120]
+                - generic [ref=e122]:
+                  - generic [ref=e123]:
+                    - generic [ref=e124]:
+                      - text: Крит
+                      - generic [ref=e125]:
+                        - img [ref=e126]
+                        - generic [ref=e128]: "Максимум: 100%"
+                    - generic [ref=e129]: 0,0%
+                    - generic [ref=e131]: 0% до цели
+                  - generic [ref=e132]:
+                    - generic [ref=e133]:
+                      - text: Уклонение
+                      - generic [ref=e134]:
+                        - img [ref=e135]
+                        - generic [ref=e137]: "Максимум: 100%"
+                    - generic [ref=e138]: 0,0%
+                    - generic [ref=e140]: 0% до цели
+                - generic [ref=e141]: Рекомендуется улучшить эти характеристики
+              - generic [ref=e143]:
+                - heading "Расчет ДПС" [level=4] [ref=e144]
+                - generic [ref=e145]:
+                  - generic [ref=e146]:
+                    - generic [ref=e147]:
+                      - generic [ref=e148]: Количество тестов
+                      - spinbutton "Количество тестов" [ref=e149]: "10"
+                    - generic [ref=e150]:
+                      - generic [ref=e151]: Длительность (сек)
+                      - spinbutton "Длительность (сек)" [ref=e152]: "180"
+                  - button "Рассчитать ДПС" [ref=e153] [cursor=pointer]
+                - paragraph [ref=e155]: Укажи параметры и нажми «Рассчитать ДПС».
+          - generic [ref=e158]:
+            - heading "Уровни базовых статов" [level=4] [ref=e159]
+            - generic [ref=e160]:
+              - heading "Основные статы" [level=5] [ref=e161]
+              - generic [ref=e162]:
+                - generic [ref=e163]:
+                  - generic [ref=e164]: ОЗ
+                  - generic [ref=e165]:
+                    - button "Белый" [ref=e166] [cursor=pointer]
+                    - button "Синий" [ref=e167] [cursor=pointer]
+                    - button "Оранжевый" [ref=e168] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e169] [cursor=pointer]
+                - generic [ref=e170]:
+                  - generic [ref=e171]: Атака
+                  - generic [ref=e172]:
+                    - button "Белый" [ref=e173] [cursor=pointer]
+                    - button "Синий" [ref=e174] [cursor=pointer]
+                    - button "Оранжевый" [ref=e175] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e176] [cursor=pointer]
+                - generic [ref=e177]:
+                  - generic [ref=e178]: Защита
+                  - generic [ref=e179]:
+                    - button "Белый" [ref=e180] [cursor=pointer]
+                    - button "Синий" [ref=e181] [cursor=pointer]
+                    - button "Оранжевый" [ref=e182] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e183] [cursor=pointer]
+                - generic [ref=e184]:
+                  - generic [ref=e185]: Сытость
+                  - generic [ref=e186]:
+                    - button "Белый" [ref=e187] [cursor=pointer]
+                    - button "Синий" [ref=e188] [cursor=pointer]
+                    - button "Оранжевый" [ref=e189] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e190] [cursor=pointer]
+                - generic [ref=e191]:
+                  - generic [ref=e192]: Настроение
+                  - generic [ref=e193]:
+                    - button "Белый" [ref=e194] [cursor=pointer]
+                    - button "Синий" [ref=e195] [cursor=pointer]
+                    - button "Оранжевый" [ref=e196] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e197] [cursor=pointer]
+                - generic [ref=e198]:
+                  - generic [ref=e199]: Выносливость
+                  - generic [ref=e200]:
+                    - button "Белый" [ref=e201] [cursor=pointer]
+                    - button "Синий" [ref=e202] [cursor=pointer]
+                    - button "Оранжевый" [ref=e203] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e204] [cursor=pointer]
+            - generic [ref=e205]:
+              - heading "Специальные статы" [level=5] [ref=e206]
+              - generic [ref=e207]:
+                - generic [ref=e208]:
+                  - generic [ref=e209]: Крит
+                  - generic [ref=e210]:
+                    - button "Белый" [ref=e211] [cursor=pointer]
+                    - button "Синий" [ref=e212] [cursor=pointer]
+                    - button "Оранжевый" [ref=e213] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e214] [cursor=pointer]
+                - generic [ref=e215]:
+                  - generic [ref=e216]: Скорость атаки
+                  - generic [ref=e217]:
+                    - button "Белый" [ref=e218] [cursor=pointer]
+                    - button "Синий" [ref=e219] [cursor=pointer]
+                    - button "Оранжевый" [ref=e220] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e221] [cursor=pointer]
+                - generic [ref=e222]:
+                  - generic [ref=e223]: Уклонение
+                  - generic [ref=e224]:
+                    - button "Белый" [ref=e225] [cursor=pointer]
+                    - button "Синий" [ref=e226] [cursor=pointer]
+                    - button "Оранжевый" [ref=e227] [cursor=pointer]
+                    - button "Фиолетовый" [ref=e228] [cursor=pointer]
+          - generic [ref=e229]:
+            - heading "Дополнительные слоты" [level=4] [ref=e230]
+            - generic [ref=e231]:
+              - button "⚔️ Костюм оружия" [ref=e232] [cursor=pointer]:
+                - generic [ref=e233]: ⚔️
+                - generic [ref=e234]: Костюм оружия
+              - button "👕 Костюм одежды" [ref=e235] [cursor=pointer]:
+                - generic [ref=e236]: 👕
+                - generic [ref=e237]: Костюм одежды
+              - button "🦋 Крылья" [ref=e238] [cursor=pointer]:
+                - generic [ref=e239]: 🦋
+                - generic [ref=e240]: Крылья
+              - button "🏅 Медаль" [ref=e241] [cursor=pointer]:
+                - generic [ref=e242]: 🏅
+                - generic [ref=e243]: Медаль
+              - button "🐾 Питомец" [ref=e244] [cursor=pointer]:
+                - generic [ref=e245]: 🐾
+                - generic [ref=e246]: Питомец
+      - generic [ref=e248]:
+        - heading "🎯 Итоговые статы" [level=3] [ref=e250]
+        - generic [ref=e251]:
+          - generic [ref=e252]:
+            - generic [ref=e253]: ОЗ
+            - generic [ref=e254]: "0"
+          - generic [ref=e255]:
+            - generic [ref=e256]: Сытость
+            - generic [ref=e257]: "0"
+          - generic [ref=e258]:
+            - generic [ref=e259]: Настроение
+            - generic [ref=e260]: "0"
+          - generic [ref=e261]:
+            - generic [ref=e262]: Выносливость
+            - generic [ref=e263]: "0"
+          - generic [ref=e264]:
+            - generic [ref=e265]: Атака
+            - generic [ref=e266]: "0"
+          - generic [ref=e267]:
+            - generic [ref=e268]: Защита
+            - generic [ref=e269]: "0"
+          - generic [ref=e270]:
+            - generic [ref=e271]: Крит
+            - generic [ref=e272]: 0,0%
+          - generic [ref=e273]:
+            - generic [ref=e274]: Скорость атаки
+            - generic [ref=e275]: 0,00с ⚠
+          - generic [ref=e276]:
+            - generic [ref=e277]: Уклонение
+            - generic [ref=e278]: 0,0%
+          - generic [ref=e279]:
+            - generic [ref=e280]: УРН
+            - generic [ref=e281]: 0,0
+      - generic [ref=e283]:
+        - heading "⚠️ Слабые места" [level=3] [ref=e285]
+        - generic [ref=e286]:
+          - generic [ref=e287]:
+            - generic [ref=e288]: Крит
+            - generic [ref=e289]: 0,0%
+          - generic [ref=e290]:
+            - generic [ref=e291]: Уклонение
+            - generic [ref=e292]: 0,0%
+      - generic [ref=e293]:
+        - heading "⚡ Расчет ДПС" [level=3] [ref=e295]
+        - generic [ref=e296]:
+          - paragraph [ref=e297]: Укажи параметры и нажми «Рассчитать ДПС».
+          - button "Рассчитать ДПС" [ref=e298] [cursor=pointer]
+      - generic [ref=e300]:
+        - heading "📈 Основные статы" [level=3] [ref=e302]
+        - generic [ref=e303]:
+          - generic [ref=e304]:
+            - generic [ref=e305]: ОЗ
+            - generic [ref=e306]: "0"
+          - generic [ref=e307]:
+            - generic [ref=e308]: Атака
+            - generic [ref=e309]: "0"
+          - generic [ref=e310]:
+            - generic [ref=e311]: Защита
+            - generic [ref=e312]: "0"
+          - generic [ref=e313]:
+            - generic [ref=e314]: Сытость
+            - generic [ref=e315]: "0"
+          - generic [ref=e316]:
+            - generic [ref=e317]: Настроение
+            - generic [ref=e318]: "0"
+          - generic [ref=e319]:
+            - generic [ref=e320]: Выносливость
+            - generic [ref=e321]: "0"
+      - generic [ref=e323]:
+        - heading "🎯 Специальные статы" [level=3] [ref=e325]
+        - generic [ref=e326]:
+          - generic [ref=e327]:
+            - generic [ref=e328]: Крит
+            - generic [ref=e329]: 0,0%
+          - generic [ref=e330]:
+            - generic [ref=e331]: Скорость атаки
+            - generic [ref=e332]: 0,00с
+          - generic [ref=e333]:
+            - generic [ref=e334]: Уклонение
+            - generic [ref=e335]: 0,0%
+      - generic [ref=e336]:
+        - generic [ref=e337]:
+          - generic [ref=e338]: ●
+          - generic [ref=e339]: ✓ EventBus и базовые утилиты инициализированы
+        - generic [ref=e340]:
+          - generic [ref=e341]: ●
+          - generic [ref=e342]: ✓ StorageService инициализирован (localStorage + IndexedDB)
+        - generic [ref=e343]:
+          - generic [ref=e344]: ●
+          - generic [ref=e345]: ✓ LoggerService инициализирован (логи в IndexedDB)
+```
