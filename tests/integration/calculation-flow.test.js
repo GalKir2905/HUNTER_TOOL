@@ -53,20 +53,48 @@ describe('Интеграция: Расчет статов', () => {
   it('должен пересчитывать статы при изменении уровней базовых статов', () => {
     const hunterId = 'hunter1';
     
+    // Сбрасываем охотника и устанавливаем чистые значения
     hunterManager.updateHunter(hunterId, {
-      base: { attack: 100 },
-      baseLevels: { attack: 'white' }
+      base: { 
+        attack: 100,
+        hp: 1000,
+        defense: 50,
+        crit: 5,
+        attackSpeed: 1.0,
+        evasion: 10,
+        satiety: 100,
+        mood: 100,
+        stamina: 100
+      },
+      baseLevels: { 
+        attack: 'white',
+        hp: 'white',
+        defense: 'white',
+        crit: 'white',
+        attackSpeed: 'white',
+        evasion: 'white',
+        satiety: 'white',
+        mood: 'white',
+        stamina: 'white'
+      },
+      equipment: {} // Очищаем экипировку
     });
 
+    // Инвалидируем кэш
+    calculationService.invalidateCache(hunterId);
+    
     const stats1 = calculationService.calculateStats(hunterId, { useCache: false, emit: false });
-    expect(stats1.attack).toBe(100);
+    expect(stats1.attack).toBeCloseTo(100, 5); // white = 0% модификатор
 
     // Меняем уровень на purple
     hunterManager.updateHunter(hunterId, {
       baseLevels: { attack: 'purple' }
     });
 
+    // Инвалидируем кэш снова
+    calculationService.invalidateCache(hunterId);
+    
     const stats2 = calculationService.calculateStats(hunterId, { useCache: false, emit: false });
-    expect(stats2.attack).toBe(130); // 100 * 1.3
+    expect(stats2.attack).toBeCloseTo(130, 5); // 100 * 1.3 (purple = +30%)
   });
 });

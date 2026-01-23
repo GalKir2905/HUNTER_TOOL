@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { hunterManager } from '../../src/managers/HunterManager.js';
+import { hunterManager, HunterManager } from '../../src/managers/HunterManager.js';
 import { storageService } from '../../src/services/StorageService.js';
 
 describe('Интеграция: Хранение данных', () => {
@@ -19,8 +19,8 @@ describe('Интеграция: Хранение данных', () => {
       base: { attack: 150 }
     });
 
-    // Ждем батчинг
-    await new Promise(resolve => setTimeout(resolve, 6000));
+    // Принудительно сохраняем данные
+    storageService.saveImmediate('hunters_data', hunterManager.exportAll());
 
     // Создаем новый менеджер для проверки загрузки
     const newManager = new HunterManager();
@@ -28,7 +28,7 @@ describe('Интеграция: Хранение данных', () => {
 
     expect(loadedHunter.name).toBe('Test Hunter');
     expect(loadedHunter.base.attack).toBe(150);
-  });
+  }, 10000);
 
   it('должен создавать резервные копии', async () => {
     hunterManager.updateHunter('hunter1', { name: 'Backup Test' });
