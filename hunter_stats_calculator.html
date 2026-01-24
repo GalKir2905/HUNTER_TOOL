@@ -901,6 +901,14 @@
                 
                 <div id="equipment-details" class="equipment-details" style="margin-top: 20px;"></div>
                 
+                <!-- Переключатели уровней статов -->
+                <div style="max-width: 800px; margin: 30px auto; padding: 20px; background: #27272a; border-radius: 10px; border: 1px solid #3f3f46;">
+                    <h3 style="color: #818cf8; margin-bottom: 15px; text-align: center; text-shadow: 0 2px 8px rgba(129, 140, 248, 0.5);">Уровни базовых статов</h3>
+                    <div id="equipment-base-levels-list" style="display: flex; flex-direction: column; gap: 10px;">
+                        <!-- Будет заполнено через JavaScript -->
+                    </div>
+                </div>
+                
                 <!-- Скрытые чекбоксы для сохранения данных костюма/крыльев/медали -->
                 <div style="display: none;">
                     <input type="checkbox" id="equipment-costume-weapon">
@@ -1321,6 +1329,12 @@
             }
             
             try {
+                initEquipmentBaseLevels();
+            } catch (e) {
+                safeError('init: ОШИБКА в initEquipmentBaseLevels:', e.message);
+            }
+            
+            try {
                 initEquipment();
             } catch (e) {
                 safeError('init: ОШИБКА в initEquipment:', e.message);
@@ -1612,6 +1626,184 @@
             levelEl.dataset.level = newLevel;
             levelEl.className = `stat-level ${newLevel}`;
             levelEl.textContent = `${levelNames[newLevel]} (+${percentage}%)`;
+
+            // Обновляем цвет названия стата во вкладке Экипировка
+            const equipmentLevelEl = document.getElementById(`equipment-base-${statKey}-level`);
+            if (equipmentLevelEl) {
+                equipmentLevelEl.dataset.level = newLevel;
+                const statColors = {
+                    'blue': '#3b82f6',
+                    'orange': '#f97316',
+                    'purple': '#a855f7'
+                };
+                equipmentLevelEl.style.color = statColors[newLevel] || '#c7d2fe';
+            }
+
+            // Сохраняем уровень в данные охотника
+            if (!huntersData[currentHunterId]) {
+                huntersData[currentHunterId] = { base: {}, baseLevels: {}, equipment: {}, buffs: {} };
+            }
+            if (!huntersData[currentHunterId].baseLevels) {
+                huntersData[currentHunterId].baseLevels = {};
+            }
+            huntersData[currentHunterId].baseLevels[statKey] = newLevel;
+
+            calculateStats();
+            initHunterBuffs(); // Обновляем баффы охотника при изменении уровня стата
+            autoSave();
+        }
+
+        // Инициализация переключателей уровней во вкладке Экипировка
+        function initEquipmentBaseLevels() {
+            const container = document.getElementById('equipment-base-levels-list');
+            if (!container) return;
+            
+            container.innerHTML = '';
+
+            const baseStats = [
+                { id: 'hp', name: 'ОЗ', key: 'hp' },
+                { id: 'attack', name: 'Атака', key: 'attack' },
+                { id: 'defense', name: 'Защита', key: 'defense' },
+                { id: 'satiety', name: 'Сытость', key: 'satiety' },
+                { id: 'mood', name: 'Настроение', key: 'mood' },
+                { id: 'stamina', name: 'Выносливость', key: 'stamina' },
+                { id: 'crit', name: 'Шанс крита', key: 'crit' },
+                { id: 'attackSpeed', name: 'Скорость атаки', key: 'attackSpeed' },
+                { id: 'evasion', name: 'Уклонение', key: 'evasion' }
+            ];
+
+            baseStats.forEach(stat => {
+                const div = document.createElement('div');
+                div.className = 'stat-upgrade';
+                div.style.display = 'flex';
+                div.style.alignItems = 'center';
+                div.style.justifyContent = 'space-between';
+                div.style.padding = '10px';
+                div.style.background = '#1e1e2e';
+                div.style.borderRadius = '6px';
+                div.style.border = '1px solid #3f3f46';
+                
+                // Получаем текущий уровень из данных охотника
+                const currentHunter = huntersData[currentHunterId] || {};
+                const baseLevels = currentHunter.baseLevels || {};
+                const currentLevel = baseLevels[stat.key] || 'blue';
+                
+                const levelNames = {
+                    'blue': 'Синий',
+                    'orange': 'Оранжевый',
+                    'purple': 'Фиолетовый'
+                };
+                
+                // Определяем цвет для названия стата
+                const statColors = {
+                    'blue': '#3b82f6',
+                    'orange': '#f97316',
+                    'purple': '#a855f7'
+                };
+                const statColor = statColors[currentLevel] || '#c7d2fe';
+                
+                div.innerHTML = `
+                    <div class="stat-info" style="display: flex; align-items: center; gap: 10px; flex: 1;">
+                        <div class="stat-name equipment-stat-name" id="equipment-base-${stat.key}-level" data-level="${currentLevel}" style="font-weight: 600; color: ${statColor}; font-size: 14px; min-width: 120px;">${stat.name}</div>
+                    </div>
+                    <div class="stat-upgrade-buttons" style="display: flex; gap: 5px;">
+                        <button class="stat-upgrade-btn" onclick="upgradeStatEquipment('${stat.key}', -1)" style="width: 35px; height: 35px; border: 2px solid #6366f1; background: #27272a; color: #818cf8; border-radius: 4px; cursor: pointer; font-size: 18px; font-weight: bold; transition: all 0.2s;" onmouseover="this.style.background='#3f3f46'; this.style.borderColor='#818cf8';" onmouseout="this.style.background='#27272a'; this.style.borderColor='#6366f1';">-</button>
+                        <button class="stat-upgrade-btn" onclick="upgradeStatEquipment('${stat.key}', 1)" style="width: 35px; height: 35px; border: 2px solid #6366f1; background: #27272a; color: #818cf8; border-radius: 4px; cursor: pointer; font-size: 18px; font-weight: bold; transition: all 0.2s;" onmouseover="this.style.background='#3f3f46'; this.style.borderColor='#818cf8';" onmouseout="this.style.background='#27272a'; this.style.borderColor='#6366f1';">+</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Обновление переключателей уровней во вкладке Экипировка (синхронизация с базовыми статами)
+        function updateEquipmentBaseLevels() {
+            const baseStats = ['hp', 'attack', 'defense', 'satiety', 'mood', 'stamina', 'crit', 'attackSpeed', 'evasion'];
+            const statColors = {
+                'blue': '#3b82f6',
+                'orange': '#f97316',
+                'purple': '#a855f7'
+            };
+            
+            baseStats.forEach(statKey => {
+                const baseLevelEl = document.getElementById(`base-${statKey}-level`);
+                const equipmentLevelEl = document.getElementById(`equipment-base-${statKey}-level`);
+                
+                if (baseLevelEl && equipmentLevelEl) {
+                    const currentLevel = baseLevelEl.dataset.level || 'blue';
+                    
+                    equipmentLevelEl.dataset.level = currentLevel;
+                    equipmentLevelEl.style.color = statColors[currentLevel] || '#c7d2fe';
+                }
+            });
+        }
+
+        // Улучшение/ухудшение стата во вкладке Экипировка (без процентов)
+        function upgradeStatEquipment(statKey, direction) {
+            // Используем ту же логику, что и upgradeStat, но обновляем оба места
+            const levelEl = document.getElementById(`base-${statKey}-level`);
+            if (!levelEl) {
+                // Если базовый элемент не найден, создаем данные напрямую
+                if (!huntersData[currentHunterId]) {
+                    huntersData[currentHunterId] = { base: {}, baseLevels: {}, equipment: {}, buffs: {} };
+                }
+                if (!huntersData[currentHunterId].baseLevels) {
+                    huntersData[currentHunterId].baseLevels = {};
+                }
+                const currentLevel = huntersData[currentHunterId].baseLevels[statKey] || 'blue';
+                const levels = ['blue', 'orange', 'purple'];
+                const currentIndex = levels.indexOf(currentLevel);
+                let newIndex = currentIndex + direction;
+                if (newIndex < 0) newIndex = 0;
+                if (newIndex >= levels.length) newIndex = levels.length - 1;
+                const newLevel = levels[newIndex];
+                huntersData[currentHunterId].baseLevels[statKey] = newLevel;
+                
+                // Обновляем переключатели
+                initEquipmentBaseLevels();
+                initBaseStats();
+                calculateStats();
+                initHunterBuffs();
+                autoSave();
+                return;
+            }
+
+            let currentLevel = levelEl.dataset.level || 'blue';
+            const levels = ['blue', 'orange', 'purple'];
+            
+            const levelNames = {
+                'blue': 'Синий',
+                'orange': 'Оранжевый',
+                'purple': 'Фиолетовый'
+            };
+
+            const currentIndex = levels.indexOf(currentLevel);
+            let newIndex = currentIndex + direction;
+
+            if (newIndex < 0) newIndex = 0;
+            if (newIndex >= levels.length) newIndex = levels.length - 1;
+
+            const newLevel = levels[newIndex];
+            levelEl.dataset.level = newLevel;
+            levelEl.className = `stat-level ${newLevel}`;
+            
+            // Обновляем текст с процентами для базовой вкладки
+            const mainStats = ['hp', 'attack', 'defense', 'satiety', 'mood', 'stamina', 'attackSpeed'];
+            const isMainStat = mainStats.includes(statKey);
+            const percentages = isMainStat ? { 'blue': 10, 'orange': 20, 'purple': 30 } : { 'blue': 2, 'orange': 4, 'purple': 6 };
+            const percentage = percentages[newLevel];
+            levelEl.textContent = `${levelNames[newLevel]} (+${percentage}%)`;
+
+            // Обновляем цвет названия стата во вкладке Экипировка
+            const equipmentLevelEl = document.getElementById(`equipment-base-${statKey}-level`);
+            if (equipmentLevelEl) {
+                equipmentLevelEl.dataset.level = newLevel;
+                const statColors = {
+                    'blue': '#3b82f6',
+                    'orange': '#f97316',
+                    'purple': '#a855f7'
+                };
+                equipmentLevelEl.style.color = statColors[newLevel] || '#c7d2fe';
+            }
 
             // Сохраняем уровень в данные охотника
             if (!huntersData[currentHunterId]) {
@@ -2542,8 +2734,11 @@
                         levelEl.textContent = `${levelNames[level]} (+${percentage}%)`;
                     }
                 });
+                
+                // Обновляем переключатели во вкладке Экипировка
+                initEquipmentBaseLevels();
             }
-
+            
             // Загружаем экипировку (в основные поля и поля деталей, если они существуют)
             EQUIPMENT_CONFIG.forEach(eq => {
                 const eqData = data.equipment[eq.id] || {};
