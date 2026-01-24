@@ -1095,9 +1095,7 @@
             { id: 'guild', name: 'Бафф Гильдии', stats: { hp: 9, attack: 15, defense: 5, attackSpeed: 5 } },
             { id: 'dungeon', name: 'Бафф Подземелья', stats: { attack: 74, defense: 74 } },
             { id: 'building', name: 'Бафф Здания', stats: { attack: 65, hp: 65, satiety: 65, mood: 65, stamina: 65, defense: 65, moveSpeed: 50, critDamage: 65 } },
-            { id: 'costume', name: 'Бафф Костюмы', stats: { attack: 6, hp: 4, damageReduction: 3 } },
             { id: 'index', name: 'Бафф Индекс', stats: { attack: 24, defense: 37, hp: 85, crit: 4, critDamage: 11, exp: 15, satietyReduction: 20, staminaReduction: 10, moodReduction: 10, demonDamage: 5, bossDamage: 7 } },
-            { id: 'medal', name: 'Бафф Медаль', stats: { attack: 12 } },
             { id: 'city-pets', name: 'Бафф Городских питомцев', stats: { attack: 6, hp: 6, defense: 10, vampirism: 10 } },
             // personal-pets теперь настраивается отдельно через UI
             { id: 'fairy', name: 'Бафф Фея', stats: { hp: 3 } },
@@ -1549,37 +1547,18 @@
                 div.className = 'stat-upgrade';
                 
                 let inputHtml = '';
-                let levelHtml = '';
-                let buttonsHtml = '';
                 
-                if (stat.hasLevel) {
-                    const step = stat.step || '1';
-                    inputHtml = `<input type="number" id="base-${stat.key}" value="0" min="0" step="${step}" 
-                                oninput="calculateStats(); autoSave();" style="width: 150px; padding: 5px; border: 1px solid #3f3f46; border-radius: 4px; background: #18181b; color: #a5b4fc;">`;
-                    if (stat.format === 'percent') {
-                        inputHtml += '<span style="margin-left: 5px; color: #a5b4fc;">%</span>';
-                    }
-                    // Определяем начальный процент в зависимости от типа стата
-                    const mainStats = ['hp', 'attack', 'defense', 'satiety', 'mood', 'stamina'];
-                    const isMainStat = mainStats.includes(stat.key);
-                    const initialPercentage = isMainStat ? 10 : 2;
-                    levelHtml = `<span class="stat-level blue" id="base-${stat.key}-level" data-level="blue">Синий (+${initialPercentage}%)</span>`;
-                    buttonsHtml = `
-                        <div class="stat-upgrade-buttons">
-                            <button class="stat-upgrade-btn" onclick="upgradeStat('${stat.key}', -1)">-</button>
-                            <button class="stat-upgrade-btn" onclick="upgradeStat('${stat.key}', 1)">+</button>
-                        </div>
-                    `;
-                } else {
-                    const step = stat.step || '1';
-                    const placeholder = stat.format === 'percent' ? '%' : (stat.format === 'decimal' ? 'например: 1.01' : '');
-                    inputHtml = `<input type="number" id="base-${stat.key}" value="0" min="0" step="${step}" 
-                                oninput="calculateStats(); autoSave();" style="width: 150px; padding: 5px; border: 1px solid #3f3f46; border-radius: 4px; background: #18181b; color: #a5b4fc;" 
-                                placeholder="${placeholder}">`;
-                    if (stat.format === 'percent') {
-                        inputHtml += '<span style="margin-left: 5px; color: #a5b4fc;">%</span>';
-                    }
+                const step = stat.step || '1';
+                const placeholder = stat.format === 'percent' ? '%' : (stat.format === 'decimal' ? 'например: 1.01' : '');
+                inputHtml = `<input type="number" id="base-${stat.key}" value="0" min="0" step="${step}" 
+                            oninput="calculateStats(); autoSave();" style="width: 150px; padding: 5px; border: 1px solid #3f3f46; border-radius: 4px; background: #18181b; color: #a5b4fc;" 
+                            placeholder="${placeholder}">`;
+                if (stat.format === 'percent') {
+                    inputHtml += '<span style="margin-left: 5px; color: #a5b4fc;">%</span>';
                 }
+                
+                // Создаем скрытый элемент для уровня (нужен для синхронизации с вкладкой Экипировка)
+                const levelHtml = `<span class="stat-level blue" id="base-${stat.key}-level" data-level="blue" style="display: none;"></span>`;
                 
                 div.innerHTML = `
                     <div class="stat-info">
@@ -1589,7 +1568,6 @@
                             ${levelHtml}
                         </div>
                     </div>
-                    ${buttonsHtml}
                 `;
                 container.appendChild(div);
             });
@@ -1841,8 +1819,7 @@
                                    document.getElementById('costume-armor')?.checked;
                 options.innerHTML = `
                     <div class="modal-option ${currentArmor ? 'selected' : ''}" onclick="selectCostumeWingsOption('armor', event)">
-                        <strong>Одежда</strong><br>
-                        <small>ОЗ увеличен на 4%</small>
+                        <strong>Одежда</strong>
                     </div>
                     <div class="modal-option ${!currentArmor ? 'selected' : ''}" onclick="selectCostumeWingsOption('none', event)">
                         <strong>Нет</strong>
@@ -1854,8 +1831,7 @@
                                    document.getElementById('costume-wings')?.checked;
                 options.innerHTML = `
                     <div class="modal-option ${currentWings ? 'selected' : ''}" onclick="selectCostumeWingsOption('wings', event)">
-                        <strong>Крылья</strong><br>
-                        <small>Уменьшение нанасимого урона на 3%</small>
+                        <strong>Крылья</strong>
                     </div>
                     <div class="modal-option ${!currentWings ? 'selected' : ''}" onclick="selectCostumeWingsOption('none', event)">
                         <strong>Нет</strong>
@@ -1867,8 +1843,7 @@
                                     document.getElementById('costume-weapon')?.checked;
                 options.innerHTML = `
                     <div class="modal-option ${currentWeapon ? 'selected' : ''}" onclick="selectCostumeWingsOption('weapon', event)">
-                        <strong>Оружие</strong><br>
-                        <small>Атака увеличена на 6%</small>
+                        <strong>Оружие</strong>
                     </div>
                     <div class="modal-option ${!currentWeapon ? 'selected' : ''}" onclick="selectCostumeWingsOption('none', event)">
                         <strong>Нет</strong>
@@ -1984,11 +1959,11 @@
             const options = document.getElementById('medal-options');
             
             const medals = [
-                { value: '12', name: 'Лучшая', desc: 'Атака увеличена на 12%' },
-                { value: '10', name: 'Высокая', desc: 'Атака увеличена на 10%' },
-                { value: '8', name: 'Средняя', desc: 'Атака увеличена на 8%' },
-                { value: '6', name: 'Обычная', desc: 'Атака увеличена на 6%' },
-                { value: '', name: 'Нет', desc: '' }
+                { value: '12', name: 'Лучшая' },
+                { value: '10', name: 'Высокая' },
+                { value: '8', name: 'Средняя' },
+                { value: '6', name: 'Обычная' },
+                { value: '', name: 'Нет' }
             ];
             
             // Проверяем все варианты радиокнопок
@@ -2001,7 +1976,6 @@
                 <div class="modal-option ${currentMedal === medal.value ? 'selected' : ''}" 
                      onclick="selectMedalOption('${medal.value}', event)">
                     <strong>${medal.name}</strong>
-                    ${medal.desc ? `<br><small>${medal.desc}</small>` : ''}
                 </div>
             `).join('');
             
@@ -5379,10 +5353,21 @@
             const container = document.getElementById('all-buffs-container');
             if (!container) return;
             
+            // Проверяем, что currentHunterId определен
+            if (typeof currentHunterId === 'undefined' || currentHunterId === null) {
+                return;
+            }
+            
+            // Проверяем, что huntersData определен и является объектом
+            if (typeof huntersData === 'undefined' || !huntersData || typeof huntersData !== 'object') {
+                return;
+            }
+            
             container.innerHTML = '';
             container.classList.remove('checkbox-group');
             
-            const hunterData = huntersData[currentHunterId] || {};
+            // Используем пустой объект, если данных охотника еще нет
+            const hunterData = (huntersData[currentHunterId] || {});
             const baseLevels = hunterData.baseLevels || {};
             
             const statNames = {
@@ -5427,7 +5412,8 @@
             const specialStats = ['crit', 'evasion'];
             
             const buildStandardBuffItems = (buffId) => {
-                const buffs = hunterData?.standardBuffs?.[buffId];
+                if (!hunterData || !hunterData.standardBuffs) return [];
+                const buffs = hunterData.standardBuffs[buffId];
                 if (!buffs || !Array.isArray(buffs)) return [];
                 const items = [];
                 buffs.forEach(b => {
@@ -5441,8 +5427,9 @@
             };
             
             const buildHunterBuffItems = () => {
-                const arr = hunterData?.hunterBuffs;
-                if (!arr || !Array.isArray(arr)) return [];
+                if (!hunterData || !hunterData.hunterBuffs) return [];
+                const arr = hunterData.hunterBuffs;
+                if (!Array.isArray(arr)) return [];
                 const out = [];
                 arr.forEach(b => {
                     const statConfig = HUNTER_BUFFS_STATS.find(s => s.key === b.stat);
@@ -5455,16 +5442,16 @@
             };
             
             const buildPersonalPetsItems = () => {
-                const arr = hunterData?.personalPetsStats;
-                if (!arr || !Array.isArray(arr)) return [];
+                if (!hunterData || !hunterData.personalPetsStats) return [];
+                const arr = hunterData.personalPetsStats;
+                if (!Array.isArray(arr)) return [];
                 const out = [];
                 arr.forEach(b => {
                     const k = b.stat;
                     const v = parseFloat(b.value) || 0;
                     if (v <= 0) return;
                     const name = statNames[k] || k;
-                    const suffix = isPercentStat(k) ? '%' : '';
-                    out.push({ title: `${name} +${v}${suffix}` });
+                    out.push({ title: `${name}`, subtitle: 'Да' });
                 });
                 return out;
             };
@@ -5493,9 +5480,9 @@
                 const costumeArmor = document.getElementById('equipment-costume-armor')?.checked || false;
                 const costumeWings = document.getElementById('equipment-costume-wings')?.checked || false;
                 const out = [];
-                if (costumeWeapon) out.push({ title: 'Оружие', subtitle: 'Атака +6%' });
-                if (costumeArmor) out.push({ title: 'Одежда', subtitle: 'ОЗ +4%' });
-                if (costumeWings) out.push({ title: 'Крылья', subtitle: 'Уменьшение урона +3%' });
+                if (costumeWeapon) out.push({ title: 'Оружие', subtitle: 'Да' });
+                if (costumeArmor) out.push({ title: 'Одежда', subtitle: 'Да' });
+                if (costumeWings) out.push({ title: 'Крылья', subtitle: 'Да' });
                 return out;
             };
             
@@ -5503,8 +5490,7 @@
                 const medalValue = document.querySelector('input[name="equipment-medal"]:checked')?.value || '';
                 if (!medalValue) return [];
                 const medalNames = { '12': 'Лучшая', '10': 'Высокая', '8': 'Средняя', '6': 'Обычная' };
-                const medalStats = { '12': 'Атака +12%', '10': 'Атака +10%', '8': 'Атака +8%', '6': 'Атака +6%' };
-                return [{ title: `Медаль: ${medalNames[medalValue] || 'Обычная'}`, subtitle: medalStats[medalValue] || 'Атака +6%' }];
+                return [{ title: `Медаль: ${medalNames[medalValue] || 'Обычная'}`, subtitle: 'Да' }];
             };
             
             const buildSecretsItems = () => {
@@ -5523,6 +5509,7 @@
             };
             
             const buildRunesItems = () => {
+                if (!hunterData) return [];
                 // Просто список бонусов (без слотов). Суммируем руны одинакового типа.
                 const totals = {};
                 EQUIPMENT_CONFIG.forEach(eq => {
@@ -5540,6 +5527,7 @@
             };
             
             const buildEquipmentItems = () => {
+                if (!hunterData) return [];
                 // Просто список бонусов (без слотов). Суммируем одинаковые статы.
                 const totals = {
                     percent: {}
@@ -6352,6 +6340,7 @@
 
             // Обрабатываем экипировку
             const currentHunter = huntersData[currentHunterId];
+            const hunterData = currentHunter || {}; // Определяем hunterData для использования в стандартных баффах
             const equipmentModifiers = { hp: { base: 0, percent: 0 }, attack: { base: 0, percent: 0 }, defense: { base: 0, percent: 0 } };
             
             EQUIPMENT_CONFIG.forEach(eq => {
@@ -6428,59 +6417,7 @@
             });
             
 
-            // Обрабатываем баффы личных питомцев (настраиваемые пользователем)
-            const hunterData = huntersData[currentHunterId];
-            const personalPetsApplied = {};
-            if (hunterData && hunterData.personalPetsStats) {
-                // Нормализуем на лету, чтобы не падать на "битых" записях
-                const normalizedPets = normalizeStatsArray(hunterData.personalPetsStats);
-                // Временное логирование для отладки двойного применения
-                normalizedPets.forEach(petStat => {
-                    const statKey = petStat.stat;
-                    const value = parseFloat(petStat.value) || 0;
-                    if (value <= 0) return;
-                    
-                    // Проверяем, не применялся ли уже этот бафф
-                    const key = `${statKey}_${value}`;
-                    if (personalPetsApplied[key]) {
-                        // Логируем предупреждение о дублировании в систему логов
-                        try {
-                            if (typeof addLog === 'function') {
-                                addLog('warning', {
-                                    message: `ДУБЛИРОВАНИЕ: Личный питомец ${statKey}=${value}% применяется дважды в personalPetsStats!`,
-                                    stat: statKey,
-                                    value: value,
-                                    source: 'personalPetsStats'
-                                });
-                            }
-                        } catch (e) {
-                            safeError('Ошибка при логировании дублирования:', e.message);
-                        }
-                        return; // Пропускаем дубликат
-                    }
-                    personalPetsApplied[key] = true;
-                    
-                    if (statKey === 'hp' || statKey === 'attack' || statKey === 'defense') {
-                        if (modifiers[statKey]) {
-                            modifiers[statKey].percent += value;
-                        }
-                    } else if (statKey === 'satiety' || statKey === 'mood' || statKey === 'stamina') {
-                        if (!modifiers[statKey]) modifiers[statKey] = { percent: 0 };
-                        modifiers[statKey].percent += value;
-                    } else if (statKey === 'crit' || statKey === 'evasion') {
-                        modifiers[statKey] += value;
-                    } else if (statKey === 'attackSpeed') {
-                        modifiers.attackSpeed.percent += value;
-                    } else if (statKey === 'critDamage') {
-                        if (!modifiers.critDamage) modifiers.critDamage = 0;
-                        modifiers.critDamage += value;
-                    } else if (statKey === 'vampirism') {
-                        if (!modifiers.vampirism) modifiers.vampirism = 0;
-                        modifiers.vampirism += value;
-                    }
-                    // Остальные статы (bossDamage, primatDamage и т.д.) не влияют на основные расчеты
-                });
-            }
+            // Личные питомцы больше не применяют баффы, только выбор "да/нет"
             
             // Обрабатываем стандартные баффы (объект с ключами для каждого типа баффа)
             // ВАЖНО: применяем если есть данные в standardBuffs И (чекбокс отмечен ИЛИ чекбокса нет)
@@ -6532,28 +6469,7 @@
                 });
             }
             
-            // Костюм (поддержка всех вариантов ID)
-            const costumeWeapon = document.getElementById('costume-weapon') || 
-                                 document.getElementById('equipment-costume-weapon') || 
-                                 document.getElementById('details-costume-weapon');
-            const costumeArmor = document.getElementById('costume-armor') || 
-                                document.getElementById('equipment-costume-armor') || 
-                                document.getElementById('details-costume-armor');
-            
-            if (costumeWeapon?.checked) {
-                modifiers.attack.percent += 6;
-            }
-            if (costumeArmor?.checked) {
-                modifiers.hp.percent += 4;
-            }
-
-            // Медаль (поддержка всех вариантов name)
-            const medalRadio = document.querySelector('input[name="medal"]:checked') || 
-                              document.querySelector('input[name="equipment-medal"]:checked') || 
-                              document.querySelector('input[name="details-medal"]:checked');
-            if (medalRadio && medalRadio.value) {
-                modifiers.attack.percent += parseFloat(medalRadio.value);
-            }
+            // Костюм и медаль больше не применяют баффы, только выбор "да/нет"
 
             if (document.getElementById('secret-hp')?.checked) modifiers.hp.percent += 15;
             if (document.getElementById('secret-atk')?.checked) modifiers.attack.percent += 15;
@@ -6732,13 +6648,29 @@
             // Расчет итоговых статов
             // Для ОЗ, Атаки, Защиты: (базовое + добавки) * (1 + все проценты/100)
             // Если есть принудительные модификаторы (после APPLY), используем их как "истину"
+            // ВАЖНО: сохраняем личные питомцы перед перезаписью, чтобы не потерять их
+            // coreModifiersOverride содержит модификаторы БЕЗ личных питомцев (из calculateBaseStats)
+            // но личные питомцы уже применены в этом вызове calculateStats(), поэтому нужно сохранить разницу
+            let wasCoreModifiersOverrideApplied = false;
             if (coreModifiersOverride) {
+                wasCoreModifiersOverrideApplied = true;
                 ['hp', 'attack', 'defense'].forEach(statKey => {
                     if (coreModifiersOverride[statKey] && modifiers[statKey]) {
+                        // Сохраняем текущее значение процента (которое включает личные питомцы и другие баффы)
+                        const currentPercent = modifiers[statKey].percent;
+                        // Применяем перезапись (это модификаторы из calculateBaseStats, без личных питомцев)
                         modifiers[statKey].base = coreModifiersOverride[statKey].base;
                         modifiers[statKey].percent = coreModifiersOverride[statKey].percent;
+                        // Вычисляем разницу (это личные питомцы и другие баффы, которые были применены после calculateBaseStats)
+                        const difference = currentPercent - coreModifiersOverride[statKey].percent;
+                        if (Math.abs(difference) > 0.01) { // Используем небольшой порог для учета погрешностей округления
+                            // Добавляем разницу обратно (личные питомцы и другие баффы)
+                            modifiers[statKey].percent += difference;
+                        }
                     }
                 });
+                // Очищаем coreModifiersOverride сразу после применения, чтобы не влиять на последующие вызовы
+                coreModifiersOverride = null;
             }
 
             const finalStats = {
@@ -6803,8 +6735,7 @@
             lastFinalStats = finalStats;
             // Сохраняем модификаторы (для сравнения с calculateBaseStats)
             lastCalcStatsModifiers = cloneForLogs(modifiers);
-            // После одного прохода APPLY сбрасываем override, чтобы дальнейшие пересчёты шли по обычной логике
-            coreModifiersOverride = null;
+            // coreModifiersOverride уже очищен выше, если был применен
             
             // Логируем расчет статов в систему логов (только если изменились итоговые статы)
             logCalculateStats(baseStats, modifiers, finalStats, equipmentModifiers);
@@ -7184,31 +7115,7 @@
                 }
             });
 
-            // Костюм и медаль (из вкладки "Экипировка")
-            // Сначала пытаемся прочитать из DOM, если нет - из huntersData
-            let costumeWeapon = document.getElementById('equipment-costume-weapon');
-            let costumeArmor = document.getElementById('equipment-costume-armor');
-            if (!costumeWeapon && currentHunter?.buffs?.['equipment-costume-weapon']) {
-                costumeWeapon = { checked: currentHunter.buffs['equipment-costume-weapon'] };
-            }
-            if (!costumeArmor && currentHunter?.buffs?.['equipment-costume-armor']) {
-                costumeArmor = { checked: currentHunter.buffs['equipment-costume-armor'] };
-            }
-            
-            if (costumeWeapon?.checked) {
-                modifiers.attack.percent += 6;
-            }
-            if (costumeArmor?.checked) {
-                modifiers.hp.percent += 4;
-            }
-
-            let medalRadio = document.querySelector('input[name="equipment-medal"]:checked');
-            if (!medalRadio && currentHunter?.buffs?.['equipment-medal']) {
-                medalRadio = { value: currentHunter.buffs['equipment-medal'] };
-            }
-            if (medalRadio && medalRadio.value) {
-                modifiers.attack.percent += parseFloat(medalRadio.value);
-            }
+            // Костюм и медаль больше не применяют баффы, только выбор "да/нет"
 
             // Секретные навыки
             // Сначала пытаемся прочитать из DOM, если нет - из huntersData
@@ -7539,6 +7446,19 @@
                 return;
             }
 
+            // Перед изменением полей ввода фиксируем модификаторы, которые были использованы в calculateBaseStats,
+            // чтобы при вызове calculateStats() получить идеально обратный результат.
+            // ВАЖНО: устанавливаем coreModifiersOverride ДО изменения полей, чтобы избежать вызова calculateStats() через oninput
+            if (lastCalcBaseModifiers) {
+                coreModifiersOverride = {
+                    hp: { base: lastCalcBaseModifiers.hp.base, percent: lastCalcBaseModifiers.hp.percent },
+                    attack: { base: lastCalcBaseModifiers.attack.base, percent: lastCalcBaseModifiers.attack.percent },
+                    defense: { base: lastCalcBaseModifiers.defense.base, percent: lastCalcBaseModifiers.defense.percent }
+                };
+            } else {
+                coreModifiersOverride = null;
+            }
+            
             // Применяем вычисленные базовые статы к полям ввода
             // Используем точные значения без округления, чтобы избежать расхождений при пересчете
             const stats = calculatedBaseStats;
@@ -7555,18 +7475,6 @@
             document.getElementById('base-crit').value = Math.round(stats.crit * 10000) / 10000;
             document.getElementById('base-attackSpeed').value = Math.round(stats.attackSpeed * 10000) / 10000;
             document.getElementById('base-evasion').value = Math.round(stats.evasion * 10000) / 10000;
-
-            // Перед пересчётом фиксируем модификаторы, которые были использованы в calculateBaseStats,
-            // чтобы при одном вызове calculateStats() получить идеально обратный результат.
-            if (lastCalcBaseModifiers) {
-                coreModifiersOverride = {
-                    hp: { base: lastCalcBaseModifiers.hp.base, percent: lastCalcBaseModifiers.hp.percent },
-                    attack: { base: lastCalcBaseModifiers.attack.base, percent: lastCalcBaseModifiers.attack.percent },
-                    defense: { base: lastCalcBaseModifiers.defense.base, percent: lastCalcBaseModifiers.defense.percent }
-                };
-            } else {
-                coreModifiersOverride = null;
-            }
             
             // Переключаемся на вкладку "Базовые статы" и пересчитываем
             showTab('base');
@@ -7884,9 +7792,7 @@
             // Личные питомцы
             if (state.personalPetsStats && state.personalPetsStats.length > 0) {
                 html += `=== ЛИЧНЫЕ ПИТОМЦЫ ===\n`;
-                state.personalPetsStats.forEach(pet => {
-                    html += `${pet.stat}: +${pet.value}%\n`;
-                });
+                html += `Да\n`;
                 html += `\n`;
             }
             
@@ -7991,9 +7897,7 @@
             // Личные питомцы
             if (state.personalPetsStats && state.personalPetsStats.length > 0) {
                 text += `=== ЛИЧНЫЕ ПИТОМЦЫ ===\n`;
-                state.personalPetsStats.forEach(pet => {
-                    text += `${pet.stat}: +${pet.value}%\n`;
-                });
+                text += `Да\n`;
                 text += `\n`;
             }
             
