@@ -902,9 +902,9 @@
                 <div id="equipment-details" class="equipment-details" style="margin-top: 20px;"></div>
                 
                 <!-- Переключатели уровней статов -->
-                <div style="max-width: 800px; margin: 30px auto; padding: 20px; background: #27272a; border-radius: 10px; border: 1px solid #3f3f46;">
-                    <h3 style="color: #818cf8; margin-bottom: 15px; text-align: center; text-shadow: 0 2px 8px rgba(129, 140, 248, 0.5);">Уровни базовых статов</h3>
-                    <div id="equipment-base-levels-list" style="display: flex; flex-direction: column; gap: 10px;">
+                <div id="equipment-base-levels-container" style="position: absolute; max-width: 200px; padding: 10px; background: #27272a; border-radius: 8px; border: 1px solid #3f3f46; z-index: 10;">
+                    <h3 style="color: #818cf8; margin-bottom: 8px; text-align: center; text-shadow: 0 2px 8px rgba(129, 140, 248, 0.5); font-size: 13px;">Уровни базовых статов</h3>
+                    <div id="equipment-base-levels-list" style="display: flex; flex-direction: column; gap: 5px;">
                         <!-- Будет заполнено через JavaScript -->
                     </div>
                 </div>
@@ -1678,9 +1678,9 @@
                 div.style.display = 'flex';
                 div.style.alignItems = 'center';
                 div.style.justifyContent = 'space-between';
-                div.style.padding = '10px';
+                div.style.padding = '6px 8px';
                 div.style.background = '#1e1e2e';
-                div.style.borderRadius = '6px';
+                div.style.borderRadius = '4px';
                 div.style.border = '1px solid #3f3f46';
                 
                 // Получаем текущий уровень из данных охотника
@@ -1703,15 +1703,20 @@
                 const statColor = statColors[currentLevel] || '#c7d2fe';
                 
                 div.innerHTML = `
-                    <div class="stat-info" style="display: flex; align-items: center; gap: 10px; flex: 1;">
-                        <div class="stat-name equipment-stat-name" id="equipment-base-${stat.key}-level" data-level="${currentLevel}" style="font-weight: 600; color: ${statColor}; font-size: 14px; min-width: 120px;">${stat.name}</div>
+                    <div class="stat-info" style="display: flex; align-items: center; gap: 6px; flex: 1;">
+                        <div class="stat-name equipment-stat-name" id="equipment-base-${stat.key}-level" data-level="${currentLevel}" style="font-weight: 600; color: ${statColor}; font-size: 12px; min-width: 0; flex-shrink: 0;">${stat.name}</div>
                     </div>
-                    <div class="stat-upgrade-buttons" style="display: flex; gap: 5px;">
-                        <button class="stat-upgrade-btn" onclick="upgradeStatEquipment('${stat.key}', -1)" style="width: 35px; height: 35px; border: 2px solid #6366f1; background: #27272a; color: #818cf8; border-radius: 4px; cursor: pointer; font-size: 18px; font-weight: bold; transition: all 0.2s;" onmouseover="this.style.background='#3f3f46'; this.style.borderColor='#818cf8';" onmouseout="this.style.background='#27272a'; this.style.borderColor='#6366f1';">-</button>
-                        <button class="stat-upgrade-btn" onclick="upgradeStatEquipment('${stat.key}', 1)" style="width: 35px; height: 35px; border: 2px solid #6366f1; background: #27272a; color: #818cf8; border-radius: 4px; cursor: pointer; font-size: 18px; font-weight: bold; transition: all 0.2s;" onmouseover="this.style.background='#3f3f46'; this.style.borderColor='#818cf8';" onmouseout="this.style.background='#27272a'; this.style.borderColor='#6366f1';">+</button>
+                    <div class="stat-upgrade-buttons" style="display: flex; gap: 4px; flex-direction: row; flex-shrink: 0;">
+                        <button class="stat-upgrade-btn" onclick="upgradeStatEquipment('${stat.key}', -1)" style="width: 24px; height: 24px; border: 1.5px solid #6366f1; background: #27272a; color: #818cf8; border-radius: 3px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.background='#3f3f46'; this.style.borderColor='#818cf8';" onmouseout="this.style.background='#27272a'; this.style.borderColor='#6366f1';">-</button>
+                        <button class="stat-upgrade-btn" onclick="upgradeStatEquipment('${stat.key}', 1)" style="width: 24px; height: 24px; border: 1.5px solid #6366f1; background: #27272a; color: #818cf8; border-radius: 3px; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.background='#3f3f46'; this.style.borderColor='#818cf8';" onmouseout="this.style.background='#27272a'; this.style.borderColor='#6366f1';">+</button>
                     </div>
                 `;
                 container.appendChild(div);
+            });
+            
+            // Позиционируем окно после заполнения содержимым
+            requestAnimationFrame(() => {
+                positionCostumeSlots();
             });
         }
 
@@ -3470,8 +3475,8 @@
             const baseX = circleCenterX + costumeRadius * Math.cos(angleRad);
             const baseY = circleCenterY + costumeRadius * Math.sin(angleRad);
             
-            // Высота каждого слота 100px + gap 15px = 115px между центрами
-            const slotGap = 115;
+            // Высота каждого слота 100px + увеличенный gap для больших отступов
+            const slotGap = 140;
             
             // Одежда (верхний элемент)
             const costumeSlot = document.getElementById('circle-costume');
@@ -3492,6 +3497,25 @@
             if (medalSlot) {
                 medalSlot.style.left = (baseX - 50) + 'px';
                 medalSlot.style.top = (baseY + slotGap - 50) + 'px';
+            }
+            
+            // Окно "Уровни базовых статов" - справа от Крылья, отцентровано вертикально
+            const baseLevelsContainer = document.getElementById('equipment-base-levels-container');
+            if (baseLevelsContainer && wingsSlot) {
+                // Используем requestAnimationFrame для корректного расчета размеров после отрисовки
+                requestAnimationFrame(() => {
+                    const wingsRect = wingsSlot.getBoundingClientRect();
+                    const parentRect = parentContainer.getBoundingClientRect();
+                    const containerRect = baseLevelsContainer.getBoundingClientRect();
+                    
+                    // Позиция справа от Крылья (с отступом ~40px)
+                    const leftPosition = wingsRect.right - parentRect.left + 40;
+                    // Вертикальное центрирование относительно Крылья
+                    const topPosition = wingsRect.top - parentRect.top + (wingsRect.height / 2) - (containerRect.height / 2);
+                    
+                    baseLevelsContainer.style.left = leftPosition + 'px';
+                    baseLevelsContainer.style.top = topPosition + 'px';
+                });
             }
         }
         
