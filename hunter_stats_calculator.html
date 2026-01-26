@@ -888,6 +888,14 @@
                     </div>
                 </div>
                 
+                <!-- Анализ проблем -->
+                <div id="equipment-problems-analysis" style="position: absolute; left: 20px; top: 100px; max-width: 280px; padding: 15px; background: #27272a; border-radius: 8px; border: 1px solid #3f3f46; z-index: 10; max-height: 500px; overflow-y: auto;">
+                    <h3 style="color: #818cf8; margin-bottom: 12px; text-align: center; text-shadow: 0 2px 8px rgba(129, 140, 248, 0.5); font-size: 14px; font-weight: 600;">Анализ проблем</h3>
+                    <div id="equipment-problems-list" style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="color: #818cf8; font-size: 12px; font-style: italic; text-align: center;">Проверка...</div>
+                    </div>
+                </div>
+                
                 <!-- Одежда, Крылья, Медаль (справа, в столбик, Крылья напротив Перчаток) -->
                 <div class="equipment-slot-circle costume-slot" id="circle-costume" onclick="selectCostumeWings('costume')">
                     <div class="slot-icon">🎭</div>
@@ -964,7 +972,6 @@
 
         <!-- Вкладка Полная информация о баффах -->
         <div id="all-buffs" class="tab-content">
-            <h3 class="section-title">Все баффы</h3>
             <div class="checkbox-group" id="all-buffs-container">
                 <!-- Баффы будут добавлены через JavaScript -->
             </div>
@@ -1056,14 +1063,14 @@
 
         // Конфигурация экипировки
         const EQUIPMENT_CONFIG = [
-            { id: 'necklace', name: 'Ожерелье', baseStat: 'hp', hasBaseValue: true },
-            { id: 'weapon', name: 'Оружие', baseStat: 'attack', hasBaseValue: true, hasAttackSpeed: true },
-            { id: 'ring', name: 'Кольцо', baseStat: 'hp', hasBaseValue: true },
-            { id: 'belt', name: 'Пояс', baseStat: 'hp', hasBaseValue: true },
-            { id: 'boots', name: 'Ботинки', baseStat: 'defense', hasBaseValue: true },
-            { id: 'gloves', name: 'Перчатки', baseStat: 'defense', hasBaseValue: true },
-            { id: 'armor', name: 'Броня', baseStat: 'defense', hasBaseValue: true },
-            { id: 'helmet', name: 'Шлем', baseStat: 'defense', hasBaseValue: true }
+            { id: 'necklace', name: 'Ожерелье', baseStat: 'hp' },
+            { id: 'weapon', name: 'Оружие', baseStat: 'attack' },
+            { id: 'ring', name: 'Кольцо', baseStat: 'hp' },
+            { id: 'belt', name: 'Пояс', baseStat: 'hp' },
+            { id: 'boots', name: 'Ботинки', baseStat: 'defense' },
+            { id: 'gloves', name: 'Перчатки', baseStat: 'defense' },
+            { id: 'armor', name: 'Броня', baseStat: 'defense' },
+            { id: 'helmet', name: 'Шлем', baseStat: 'defense' }
         ];
 
         // Доступные статы для экипировки
@@ -1207,6 +1214,92 @@
         }
 
         // UX: при фокусе очищаем "0" и выделяем значение целиком (чтобы ввод сразу заменял старое)
+        // Обновление цвета всей строки стата в зависимости от значения
+        function updateStatValueColor(inputEl) {
+            if (!inputEl) return;
+            const value = parseFloat(inputEl.value) || 0;
+            
+            // Находим родительский контейнер строки
+            const rowContainer = inputEl.closest('.checkbox-item');
+            if (!rowContainer) return;
+            
+            // Находим поля внутри строки (select для названия стата и input для значения)
+            const statSelect = rowContainer.querySelector('select');
+            const valueInput = rowContainer.querySelector('input[type="number"]');
+            const percentSpan = rowContainer.querySelector('span'); // Символ %
+            
+            if (value < 0) {
+                // Отрицательное значение - красный цвет для всей строки и полей
+                rowContainer.style.background = '#3d1a1a';
+                rowContainer.style.border = '1px solid #991b1b';
+                rowContainer.style.boxShadow = '0 0 4px rgba(220, 38, 38, 0.3)';
+                
+                // Окрашиваем поля внутри с контрастным белым/желтым текстом и жирным шрифтом
+                if (statSelect) {
+                    statSelect.style.background = '#4a1f1f';
+                    statSelect.style.borderColor = '#7f1d1d';
+                    statSelect.style.color = '#fef3c7'; // Светло-желтый/кремовый текст
+                    statSelect.style.fontWeight = 'bold';
+                }
+                if (valueInput) {
+                    valueInput.style.background = '#4a1f1f';
+                    valueInput.style.borderColor = '#7f1d1d';
+                    valueInput.style.color = '#fef3c7'; // Светло-желтый/кремовый текст
+                    valueInput.style.fontWeight = 'bold';
+                }
+                if (percentSpan) {
+                    percentSpan.style.color = '#fef3c7'; // Светло-желтый/кремовый текст
+                    percentSpan.style.fontWeight = 'bold';
+                }
+            } else if (value > 0) {
+                // Положительное значение - зеленый цвет для всей строки и полей
+                rowContainer.style.background = '#1a3d1a';
+                rowContainer.style.border = '1px solid #166534';
+                rowContainer.style.boxShadow = '0 0 4px rgba(34, 197, 94, 0.3)';
+                
+                // Окрашиваем поля внутри с контрастным белым/желтым текстом и жирным шрифтом
+                if (statSelect) {
+                    statSelect.style.background = '#1f4a1f';
+                    statSelect.style.borderColor = '#1d7f1d';
+                    statSelect.style.color = '#fef3c7'; // Светло-желтый/кремовый текст
+                    statSelect.style.fontWeight = 'bold';
+                }
+                if (valueInput) {
+                    valueInput.style.background = '#1f4a1f';
+                    valueInput.style.borderColor = '#1d7f1d';
+                    valueInput.style.color = '#fef3c7'; // Светло-желтый/кремовый текст
+                    valueInput.style.fontWeight = 'bold';
+                }
+                if (percentSpan) {
+                    percentSpan.style.color = '#fef3c7'; // Светло-желтый/кремовый текст
+                    percentSpan.style.fontWeight = 'bold';
+                }
+            } else {
+                // Ноль - стандартный цвет
+                rowContainer.style.background = '#18181b';
+                rowContainer.style.border = 'none';
+                rowContainer.style.boxShadow = 'none';
+                
+                // Возвращаем стандартные цвета полей
+                if (statSelect) {
+                    statSelect.style.background = '#27272a';
+                    statSelect.style.borderColor = '#3f3f46';
+                    statSelect.style.color = '#a5b4fc'; // Стандартный цвет текста
+                    statSelect.style.fontWeight = 'normal';
+                }
+                if (valueInput) {
+                    valueInput.style.background = '#27272a';
+                    valueInput.style.borderColor = '#3f3f46';
+                    valueInput.style.color = '#a5b4fc'; // Стандартный цвет текста
+                    valueInput.style.fontWeight = 'normal';
+                }
+                if (percentSpan) {
+                    percentSpan.style.color = '#818cf8'; // Стандартный цвет
+                    percentSpan.style.fontWeight = 'normal';
+                }
+            }
+        }
+        
         function handleValueFocus(inputEl) {
             if (!inputEl) return;
             const v = String(inputEl.value ?? '').trim();
@@ -1369,6 +1462,7 @@
                     syncAllBuffs();
                     // Используем прямой вызов при инициализации (без debounce)
                     calculateStats();
+                    analyzeEquipmentProblems();
                     
                     // Флаг уже снят в loadBuffsAndCalcBase(), но на всякий случай убеждаемся
                     if (isLoadingData) {
@@ -1451,13 +1545,6 @@
                 const qualityEl = document.getElementById(`${eq.id}-quality`);
                 if (qualityEl) qualityEl.value = '';
                 
-                const baseEl = document.getElementById(`${eq.id}-base`);
-                if (baseEl) baseEl.value = 0;
-                
-                if (eq.hasAttackSpeed) {
-                    const attackSpeedEl = document.getElementById(`${eq.id}-attackspeed`);
-                    if (attackSpeedEl) attackSpeedEl.value = 0;
-                }
                 
                 const runeTypeEl = document.getElementById(`${eq.id}-rune-type`);
                 if (runeTypeEl) runeTypeEl.value = '';
@@ -1482,9 +1569,6 @@
             
             // Сбрасываем экипировку в calc-base
             ['weapon', 'armor', 'gloves', 'boots'].forEach(eqId => {
-                const baseEl = document.getElementById(`calc-eq-${eqId}-base`);
-                if (baseEl) baseEl.value = 0;
-                
                 const attackSpeedEl = document.getElementById(`calc-eq-${eqId}-attackSpeed`);
                 if (attackSpeedEl) attackSpeedEl.value = 0;
                 
@@ -2406,8 +2490,6 @@
                 } else {
                     // Читаем из DOM (поля деталей имеют приоритет над основными полями)
                     const qualityEl = document.getElementById(`details-${eq.id}-quality`) || document.getElementById(`${eq.id}-quality`);
-                    const baseEl = document.getElementById(`details-${eq.id}-base`) || document.getElementById(`${eq.id}-base`);
-                    const attackSpeedEl = eq.hasAttackSpeed ? (document.getElementById(`details-${eq.id}-attackspeed`) || document.getElementById(`${eq.id}-attackspeed`)) : null;
                     const runeTypeEl = document.getElementById(`details-${eq.id}-rune-type`) || document.getElementById(`${eq.id}-rune-type`);
                     const runeValueEl = document.getElementById(`details-${eq.id}-rune-value`) || document.getElementById(`${eq.id}-rune-value`);
                     const polishEl = document.getElementById(`details-${eq.id}-polish`) || document.getElementById(`${eq.id}-polish`);
@@ -2416,8 +2498,6 @@
                     
                     data.equipment[eq.id] = {
                         quality: qualityEl?.value || '',
-                        base: parseFloat(baseEl?.value || 0),
-                        attackSpeed: eq.hasAttackSpeed ? parseFloat(attackSpeedEl?.value || 0) : 0,
                         polish: polishEl?.value ? parseInt(polishEl.value) : 0,
                         upgrade: upgradeEl?.value ? parseInt(upgradeEl.value) : 0,
                         temper: temperEl?.value ? parseInt(temperEl.value) : 0,
@@ -2499,12 +2579,10 @@
             
             // Сохраняем настройки экипировки для расчета (4 вида: weapon, armor, gloves, boots)
             ['weapon', 'armor', 'gloves', 'boots'].forEach(eqId => {
-                const eqBaseEl = document.getElementById(`calc-eq-${eqId}-base`);
                 const eqAttackSpeedEl = document.getElementById(`calc-eq-${eqId}-attackspeed`);
                 
-                if (eqBaseEl || eqAttackSpeedEl) {
+                if (eqAttackSpeedEl) {
                     data.calcBase.equipment[eqId] = {
-                        base: parseFloat(eqBaseEl?.value || 0),
                         attackSpeed: eqId === 'weapon' ? parseFloat(eqAttackSpeedEl?.value || 0) : 0,
                         stats: {}
                     };
@@ -2632,9 +2710,6 @@
             EQUIPMENT_CONFIG.forEach(eq => {
                 if (document.getElementById(`${eq.id}-quality`)) document.getElementById(`${eq.id}-quality`).value = '';
                 if (document.getElementById(`${eq.id}-base`)) document.getElementById(`${eq.id}-base`).value = 0;
-                if (eq.hasAttackSpeed && document.getElementById(`${eq.id}-attackspeed`)) {
-                    document.getElementById(`${eq.id}-attackspeed`).value = 0;
-                }
                 if (document.getElementById(`${eq.id}-rune-type`)) document.getElementById(`${eq.id}-rune-type`).value = '';
                 if (document.getElementById(`${eq.id}-rune-value`)) document.getElementById(`${eq.id}-rune-value`).value = 0;
                 ['hp', 'attack', 'defense', 'crit', 'attackSpeed', 'evasion', 'critDamage', 'vampirism', 
@@ -2719,19 +2794,18 @@
             }
             
             // Загружаем экипировку (в основные поля и поля деталей, если они существуют)
+            if (!data.equipment) {
+                data.equipment = {};
+            }
             EQUIPMENT_CONFIG.forEach(eq => {
                 const eqData = data.equipment[eq.id] || {};
                 
                 // Загружаем в основные поля
                 const qualityEl = document.getElementById(`${eq.id}-quality`);
-                const baseEl = document.getElementById(`${eq.id}-base`);
-                const attackSpeedEl = eq.hasAttackSpeed ? document.getElementById(`${eq.id}-attackspeed`) : null;
                 const runeTypeEl = document.getElementById(`${eq.id}-rune-type`);
                 const runeValueEl = document.getElementById(`${eq.id}-rune-value`);
                 
                 if (qualityEl) qualityEl.value = eqData.quality || '';
-                if (baseEl) baseEl.value = eqData.base || 0;
-                if (attackSpeedEl) attackSpeedEl.value = eqData.attackSpeed || 0;
                 
                 if (runeTypeEl && eqData.rune) {
                     if (typeof eqData.rune === 'string') {
@@ -2752,7 +2826,6 @@
                 // Загружаем в поля деталей (details-*), если они существуют
                 const detailQualityEl = document.getElementById(`details-${eq.id}-quality`);
                 const detailBaseEl = document.getElementById(`details-${eq.id}-base`);
-                const detailAttackSpeedEl = eq.hasAttackSpeed ? document.getElementById(`details-${eq.id}-attackspeed`) : null;
                 const detailRuneTypeEl = document.getElementById(`details-${eq.id}-rune-type`);
                 const detailRuneValueEl = document.getElementById(`details-${eq.id}-rune-value`);
                 const detailPolishEl = document.getElementById(`details-${eq.id}-polish`);
@@ -2760,8 +2833,6 @@
                 const detailTemperEl = document.getElementById(`details-${eq.id}-temper`);
                 
                 if (detailQualityEl) detailQualityEl.value = eqData.quality || '';
-                if (detailBaseEl) detailBaseEl.value = eqData.base || 0;
-                if (detailAttackSpeedEl) detailAttackSpeedEl.value = eqData.attackSpeed || 0;
                 if (detailPolishEl) detailPolishEl.value = eqData.polish || '';
                 if (detailUpgradeEl) detailUpgradeEl.value = eqData.upgrade || '';
                 if (detailTemperEl) detailTemperEl.value = eqData.temper || '';
@@ -2985,10 +3056,8 @@
                     ['weapon', 'armor', 'gloves', 'boots'].forEach(eqId => {
                         const eqData = data.calcBase.equipment[eqId];
                         if (eqData) {
-                            const eqBaseEl = document.getElementById(`calc-eq-${eqId}-base`);
                             const eqAttackSpeedEl = document.getElementById(`calc-eq-${eqId}-attackspeed`);
                             
-                            if (eqBaseEl) eqBaseEl.value = eqData.base || 0;
                             if (eqAttackSpeedEl) eqAttackSpeedEl.value = eqData.attackSpeed || 0;
                             
                             // Загружаем статы экипировки (если есть)
@@ -3002,6 +3071,11 @@
                     });
                 }
             }
+            
+            // Обновляем анализ проблем после загрузки данных
+            setTimeout(() => {
+                analyzeEquipmentProblems();
+            }, 100);
             
             // НЕ снимаем флаг здесь - он будет снят после загрузки баффов и calc-base в setTimeout в init()
         }
@@ -3170,10 +3244,8 @@
                     ['weapon', 'armor', 'gloves', 'boots'].forEach(eqId => {
                         const eqData = data.calcBase.equipment[eqId];
                         if (eqData) {
-                            const eqBaseEl = document.getElementById(`calc-eq-${eqId}-base`);
                             const eqAttackSpeedEl = document.getElementById(`calc-eq-${eqId}-attackspeed`);
                             
-                            if (eqBaseEl) eqBaseEl.value = eqData.base || 0;
                             if (eqAttackSpeedEl) eqAttackSpeedEl.value = eqData.attackSpeed || 0;
                             
                             if (eqData.stats) {
@@ -3250,18 +3322,6 @@
                         <option value="legendary">Наивысший</option>
                     </select>
                     </div>
-                    ${eq.hasBaseValue ? `
-                    <div class="item-field">
-                        <label>Базовое значение:</label>
-                        <input type="number" id="${eq.id}-base" value="0" min="0" step="1" oninput="calculateStats()">
-                    </div>
-                    ` : ''}
-                    ${eq.hasAttackSpeed ? `
-                    <div class="item-field">
-                        <label>Скорость атаки:</label>
-                        <input type="number" id="${eq.id}-attackspeed" value="0" min="0" step="0.01" oninput="calculateStats()">
-                    </div>
-                    ` : ''}
                     <div class="stats-list" id="${eq.id}-stats"></div>
                     <div class="rune-section">
                         <div class="item-field">
@@ -3518,7 +3578,6 @@
                 if (!slot) return;
                 
                 // Проверяем как основные поля, так и поля деталей
-                const baseEl = document.getElementById(`${eq.id}-base`) || document.getElementById(`details-${eq.id}-base`);
                 const statAttackEl = document.getElementById(`${eq.id}-stat-attack`) || document.getElementById(`details-${eq.id}-stat-attack`);
                 const statHpEl = document.getElementById(`${eq.id}-stat-hp`) || document.getElementById(`details-${eq.id}-stat-hp`);
                 const statDefenseEl = document.getElementById(`${eq.id}-stat-defense`) || document.getElementById(`details-${eq.id}-stat-defense`);
@@ -3536,7 +3595,6 @@
                 const runeValueEl = document.getElementById(`${eq.id}-rune-value`) || document.getElementById(`details-${eq.id}-rune-value`);
                 
                 // Проверяем наличие данных в DOM (любое поле должно быть заполнено)
-                let hasBase = baseEl && parseFloat(baseEl.value || 0) > 0;
                 let hasQuality = qualityEl && qualityEl.value && qualityEl.value !== '';
                 let hasStats = (statAttackEl && parseFloat(statAttackEl.value || 0) > 0) ||
                                (statHpEl && parseFloat(statHpEl.value || 0) > 0) ||
@@ -3550,10 +3608,9 @@
                                (runeValueEl && parseFloat(runeValueEl.value || 0) > 0);
                 
                 // Если в DOM нет данных, проверяем сохраненные данные из huntersData
-                if (!hasBase && !hasQuality && !hasStats && !hasRune) {
+                if (!hasQuality && !hasStats && !hasRune) {
                     const eqData = huntersData[currentHunterId]?.equipment?.[eq.id];
                     if (eqData) {
-                        hasBase = eqData.base && parseFloat(eqData.base) > 0;
                         hasQuality = eqData.quality && eqData.quality !== '';
                         if (eqData.stats) {
                             hasStats = Object.keys(eqData.stats).some(stat => parseFloat(eqData.stats[stat] || 0) > 0);
@@ -3563,7 +3620,7 @@
                     }
                 }
                 
-                const hasEquipment = hasBase || hasQuality || hasStats || hasRune;
+                const hasEquipment = hasQuality || hasStats || hasRune;
                 
                 // Получаем качество для цветовой подсветки
                 const eqData = huntersData[currentHunterId]?.equipment?.[eq.id] || {};
@@ -3803,25 +3860,6 @@
                 </div>
             `;
             
-            if (eq.hasBaseValue) {
-                html += `
-                    <div class="item-field" style="margin-bottom: 10px;">
-                        <label>Базовое значение:</label>
-                        <input type="number" id="details-${eq.id}-base" value="${eqData.base || 0}" 
-                            min="0" step="1" oninput="updateEquipmentDetails('${eq.id}'); saveCurrentSlotData('${eq.id}');" style="width: 200px;">
-                    </div>
-                `;
-            }
-            
-            if (eq.hasAttackSpeed) {
-                html += `
-                    <div class="item-field" style="margin-bottom: 10px;">
-                        <label>Скорость атаки:</label>
-                        <input type="number" id="details-${eq.id}-attackspeed" value="${eqData.attackSpeed || 0}" 
-                            min="0" step="0.01" oninput="updateEquipmentDetails('${eq.id}'); saveCurrentSlotData('${eq.id}');" style="width: 200px;">
-                    </div>
-                `;
-            }
             
             // Статы предмета (динамические)
             html += `<div style="margin-top: 15px; border-top: 1px solid #3f3f46; padding-top: 10px;">
@@ -3916,7 +3954,7 @@
                         ${EQUIPMENT_STATS.map(s => `<option value="${s.key}" ${stat.stat === s.key ? 'selected' : ''}>${s.name} ${s.suffix}</option>`).join('')}
                     </select>
                     <input type="number" id="equipment-value-${slotId}-${index}" value="${stat.value || 0}" step="0.1" 
-                        oninput="updateEquipmentStat('${slotId}', ${index}); saveCurrentSlotData('${slotId}');" 
+                        oninput="updateEquipmentStat('${slotId}', ${index}); saveCurrentSlotData('${slotId}'); updateStatValueColor(this);" 
                         onfocus="handleValueFocus(this)"
                         style="width: 80px; padding: 4px 6px; background: #27272a; border: 1px solid #3f3f46; border-radius: 3px; color: #a5b4fc; font-size: 12px; height: 28px; text-align: right;">
                     <span style="color: #818cf8; font-size: 11px; min-width: 15px;">${statConfig.suffix}</span>
@@ -3924,6 +3962,12 @@
                         style="padding: 2px 8px; background: #dc2626; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: 600; height: 28px;">-</button>
                 `;
                 container.appendChild(div);
+                
+                // Устанавливаем цвет для начального значения
+                const valueInput = document.getElementById(`equipment-value-${slotId}-${index}`);
+                if (valueInput) {
+                    updateStatValueColor(valueInput);
+                }
             });
         }
         
@@ -3952,6 +3996,108 @@
             initEquipmentStats(slotId);
             updateEquipmentDetails(slotId);
             calculateStats();
+            analyzeEquipmentProblems();
+        }
+        
+        // Анализ проблем экипировки
+        function analyzeEquipmentProblems() {
+            const problemsList = document.getElementById('equipment-problems-list');
+            if (!problemsList) return;
+            
+            if (!huntersData[currentHunterId] || !huntersData[currentHunterId].equipment) {
+                problemsList.innerHTML = '<div style="color: #818cf8; font-size: 12px; font-style: italic; text-align: center;">Нет данных об экипировке</div>';
+                return;
+            }
+            
+            const problems = [];
+            const equipment = huntersData[currentHunterId].equipment;
+            const slotNames = {
+                'helmet': 'Шлем',
+                'weapon': 'Оружие',
+                'necklace': 'Ожерелье',
+                'armor': 'Броня',
+                'gloves': 'Перчатки',
+                'ring': 'Кольцо',
+                'belt': 'Пояс',
+                'boots': 'Ботинки'
+            };
+            
+            // Проверяем каждый предмет экипировки
+            EQUIPMENT_CONFIG.forEach(eq => {
+                const eqData = equipment[eq.id] || {};
+                
+                // Проверка наличия руны
+                // Сначала проверяем DOM (если панель открыта)
+                const runeTypeEl = document.getElementById(`details-${eq.id}-rune-type`) || document.getElementById(`${eq.id}-rune-type`);
+                const runeValueEl = document.getElementById(`details-${eq.id}-rune-value`) || document.getElementById(`${eq.id}-rune-value`);
+                
+                let hasRune = false;
+                if (runeTypeEl && runeValueEl) {
+                    const runeType = runeTypeEl.value || '';
+                    const runeValue = parseFloat(runeValueEl.value || 0);
+                    hasRune = runeType !== '' && runeValue > 0;
+                }
+                
+                // Если в DOM не найдено, проверяем сохраненные данные
+                if (!hasRune && eqData.rune) {
+                    const runeType = eqData.rune.type || '';
+                    const runeValue = parseFloat(eqData.rune.value || 0);
+                    hasRune = runeType !== '' && runeValue > 0;
+                }
+                
+                if (!hasRune) {
+                    problems.push({
+                        type: 'missing_rune',
+                        slot: eq.id,
+                        slotName: slotNames[eq.id] || eq.name,
+                        message: `На предмете "${slotNames[eq.id] || eq.name}" не установлена руна`
+                    });
+                }
+                
+                // Проверка отрицательных статов
+                let stats = eqData.stats || [];
+                if (!Array.isArray(stats) && stats && typeof stats === 'object') {
+                    // Конвертируем объект в массив
+                    stats = Object.keys(stats).map(statKey => ({
+                        stat: statKey,
+                        value: parseFloat(stats[statKey] || 0)
+                    }));
+                }
+                
+                if (Array.isArray(stats)) {
+                    stats.forEach(stat => {
+                        if (stat && stat.value < 0) {
+                            const statConfig = EQUIPMENT_STATS.find(s => s.key === stat.stat);
+                            const statName = statConfig ? statConfig.name : stat.stat;
+                            problems.push({
+                                type: 'negative_stat',
+                                slot: eq.id,
+                                slotName: slotNames[eq.id] || eq.name,
+                                statName: statName,
+                                value: stat.value,
+                                message: `Удали отрицательный стат "${statName}" (${stat.value}%) из экипировки "${slotNames[eq.id] || eq.name}"`
+                            });
+                        }
+                    });
+                }
+            });
+            
+            // Отображаем проблемы
+            if (problems.length === 0) {
+                problemsList.innerHTML = '<div style="color: #86efac; font-size: 12px; text-align: center; padding: 8px;">✅ Проблем не обнаружено</div>';
+            } else {
+                problemsList.innerHTML = problems.map(problem => {
+                    const icon = problem.type === 'missing_rune' ? '⚠️' : '❌';
+                    const color = problem.type === 'missing_rune' ? '#fbbf24' : '#f87171';
+                    return `
+                        <div style="padding: 8px; background: #1f1f23; border-left: 3px solid ${color}; border-radius: 4px;">
+                            <div style="color: ${color}; font-size: 12px; font-weight: 600; margin-bottom: 4px;">
+                                ${icon} ${problem.message}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
         }
         
         // Обновление стата экипировки
@@ -3961,6 +4107,11 @@
             
             const statSelect = document.getElementById(`equipment-stat-${slotId}-${index}`);
             const valueInput = document.getElementById(`equipment-value-${slotId}-${index}`);
+            
+            // Обновляем цвет поля ввода
+            if (valueInput) {
+                updateStatValueColor(valueInput);
+            }
             
             if (statSelect && valueInput) {
                 // Сохраняем старое значение для логирования
@@ -3981,6 +4132,7 @@
                 
                 // Вызываем расчет статов (он залогирует итоговые статы)
                 calculateStats();
+                analyzeEquipmentProblems();
                 
                 // Логируем изменение итоговых статов
                 let statChanges = {};
@@ -4044,14 +4196,10 @@
             EQUIPMENT_CONFIG.forEach(eq => {
                 // Основные поля
                 const qualityEl = document.getElementById(`${eq.id}-quality`);
-                const baseEl = document.getElementById(`${eq.id}-base`);
-                const attackSpeedEl = eq.hasAttackSpeed ? document.getElementById(`${eq.id}-attackspeed`) : null;
                 const runeTypeEl = document.getElementById(`${eq.id}-rune-type`);
                 const runeValueEl = document.getElementById(`${eq.id}-rune-value`);
                 
                 if (qualityEl) qualityEl.value = '';
-                if (baseEl) baseEl.value = 0;
-                if (attackSpeedEl) attackSpeedEl.value = 0;
                 if (runeTypeEl) runeTypeEl.value = '';
                 if (runeValueEl) runeValueEl.value = 0;
                 
@@ -4063,7 +4211,6 @@
                 // Поля деталей (если панель открыта)
                 const detailQualityEl = document.getElementById(`details-${eq.id}-quality`);
                 const detailBaseEl = document.getElementById(`details-${eq.id}-base`);
-                const detailAttackSpeedEl = eq.hasAttackSpeed ? document.getElementById(`details-${eq.id}-attackspeed`) : null;
                 const detailRuneTypeEl = document.getElementById(`details-${eq.id}-rune-type`);
                 const detailRuneValueEl = document.getElementById(`details-${eq.id}-rune-value`);
                 const detailPolishEl = document.getElementById(`details-${eq.id}-polish`);
@@ -4072,7 +4219,6 @@
                 
                 if (detailQualityEl) detailQualityEl.value = '';
                 if (detailBaseEl) detailBaseEl.value = 0;
-                if (detailAttackSpeedEl) detailAttackSpeedEl.value = 0;
                 if (detailRuneTypeEl) detailRuneTypeEl.value = '';
                 if (detailRuneValueEl) detailRuneValueEl.value = 0;
                 if (detailPolishEl) detailPolishEl.value = '';
@@ -4120,8 +4266,6 @@
             
             // Получаем данные из полей деталей (если они существуют), иначе из основных полей
             const qualityEl = document.getElementById(`details-${slotId}-quality`) || document.getElementById(`${slotId}-quality`);
-            const baseEl = document.getElementById(`details-${slotId}-base`) || document.getElementById(`${slotId}-base`);
-            const attackSpeedEl = eq.hasAttackSpeed ? (document.getElementById(`details-${slotId}-attackspeed`) || document.getElementById(`${slotId}-attackspeed`)) : null;
             const runeTypeEl = document.getElementById(`details-${slotId}-rune-type`) || document.getElementById(`${slotId}-rune-type`);
             const runeValueEl = document.getElementById(`details-${slotId}-rune-value`) || document.getElementById(`${slotId}-rune-value`);
             const polishEl = document.getElementById(`details-${slotId}-polish`) || document.getElementById(`${slotId}-polish`);
@@ -4172,8 +4316,6 @@
             
             const slotData = {
                 quality: qualityEl?.value || '',
-                base: parseFloat(baseEl?.value || 0),
-                attackSpeed: eq.hasAttackSpeed ? parseFloat(attackSpeedEl?.value || 0) : 0,
                 polish: polishEl?.value ? parseInt(polishEl.value) : 0,
                 upgrade: upgradeEl?.value ? parseInt(upgradeEl.value) : 0,
                 temper: temperEl?.value ? parseInt(temperEl.value) : 0,
@@ -4190,6 +4332,8 @@
             // Сохраняем в localStorage немедленно
             localStorage.setItem(STORAGE_KEY, JSON.stringify(huntersData));
             
+            // Обновляем анализ проблем
+            analyzeEquipmentProblems();
         }
         
         // Обновление деталей предмета (синхронизация с основными полями)
@@ -4198,10 +4342,6 @@
             const detailQuality = document.getElementById(`details-${slotId}-quality`);
             const mainQuality = document.getElementById(`${slotId}-quality`);
             if (detailQuality && mainQuality) mainQuality.value = detailQuality.value;
-            
-            const detailBase = document.getElementById(`details-${slotId}-base`);
-            const mainBase = document.getElementById(`${slotId}-base`);
-            if (detailBase && mainBase) mainBase.value = detailBase.value;
             
             const detailAttackSpeed = document.getElementById(`details-${slotId}-attackspeed`);
             const mainAttackSpeed = document.getElementById(`${slotId}-attackspeed`);
@@ -4411,6 +4551,7 @@
             }
             
             calculateStats();
+            analyzeEquipmentProblems();
         }
         
         // Функция для выбора/снятия всех баффов
@@ -5303,12 +5444,6 @@
             const readNumber = (id) => parseFloat(document.getElementById(id)?.value || 0);
             const readString = (id) => (document.getElementById(id)?.value || '');
             
-            const baseFromDom = readNumber(`${eq.id}-base`);
-            const base = baseFromDom || parseFloat(saved?.base || 0);
-            
-            const atkSpdFromDom = eq.hasAttackSpeed ? readNumber(`${eq.id}-attackspeed`) : 0;
-            const attackSpeed = eq.hasAttackSpeed ? (atkSpdFromDom || parseFloat(saved?.attackSpeed || 0)) : 0;
-            
             const stats = {};
             // Новая структура: массив объектов
             if (Array.isArray(saved?.stats)) {
@@ -5342,8 +5477,6 @@
             const runeValue = runeValueDom || (typeof saved?.rune === 'object' ? parseFloat(saved?.rune?.value || 0) : 0);
             
             return {
-                base,
-                attackSpeed,
                 stats,
                 rune: { type: runeType, value: runeValue }
             };
@@ -6344,27 +6477,6 @@
             const equipmentModifiers = { hp: { base: 0, percent: 0 }, attack: { base: 0, percent: 0 }, defense: { base: 0, percent: 0 } };
             
             EQUIPMENT_CONFIG.forEach(eq => {
-                // Базовое значение предмета (ОЗ, Атака, Защита)
-                // Сначала пытаемся прочитать из DOM, если нет - из huntersData
-                let baseValue = parseFloat(document.getElementById(`${eq.id}-base`)?.value || 0);
-                if (!baseValue && currentHunter?.equipment?.[eq.id]?.base) {
-                    baseValue = parseFloat(currentHunter.equipment[eq.id].base || 0);
-                }
-                if (baseValue && modifiers[eq.baseStat]) {
-                    modifiers[eq.baseStat].base += baseValue;
-                }
-
-                // Скорость атаки (только для оружия) - заменяет базовую скорость охотника, если указана
-                if (eq.hasAttackSpeed && eq.id === 'weapon') {
-                    let attackSpeedBase = parseFloat(document.getElementById(`${eq.id}-attackspeed`)?.value || 0);
-                    if (!attackSpeedBase && currentHunter?.equipment?.[eq.id]?.attackSpeed) {
-                        attackSpeedBase = parseFloat(currentHunter.equipment[eq.id].attackSpeed || 0);
-                    }
-                    if (attackSpeedBase > 0) {
-                        modifiers.attackSpeed.base = attackSpeedBase; // Оружие заменяет базовую скорость
-                    }
-                }
-
                 // Процентные статы предметов (динамические)
                 const eqStats = currentHunter?.equipment?.[eq.id]?.stats || [];
                 if (Array.isArray(eqStats)) {
@@ -6988,42 +7100,9 @@
             const currentHunter = huntersData[currentHunterId];
             
             EQUIPMENT_CONFIG.forEach(eq => {
-                // Базовое значение предмета (ОЗ, Атака, Защита)
-                // Сначала пытаемся прочитать из DOM, если нет - из huntersData
-                let baseValue = parseFloat(document.getElementById(`${eq.id}-base`)?.value || 0);
-                if (!baseValue && currentHunter?.equipment?.[eq.id]?.base) {
-                    baseValue = parseFloat(currentHunter.equipment[eq.id].base || 0);
-                }
-                if (baseValue && modifiers[eq.baseStat]) {
-                    modifiers[eq.baseStat].base += baseValue;
-                }
-
-                // Скорость атаки (только для оружия) - заменяет базовую скорость охотника, если указана
-                if (eq.hasAttackSpeed && eq.id === 'weapon') {
-                    let attackSpeedBase = parseFloat(document.getElementById(`${eq.id}-attackspeed`)?.value || 0);
-                    if (!attackSpeedBase && currentHunter?.equipment?.[eq.id]?.attackSpeed) {
-                        attackSpeedBase = parseFloat(currentHunter.equipment[eq.id].attackSpeed || 0);
-                    }
-                    if (attackSpeedBase > 0) {
-                        modifiers.attackSpeed.base = attackSpeedBase; // Оружие заменяет базовую скорость
-                    }
-                }
-
                 // Сохраняем детальную информацию для логов
                 if (!equipmentDetails[eq.id]) {
                     equipmentDetails[eq.id] = {};
-                }
-                if (baseValue) {
-                    equipmentDetails[eq.id].base = baseValue;
-                }
-                if (eq.hasAttackSpeed && eq.id === 'weapon') {
-                    let attackSpeedBase = parseFloat(document.getElementById(`${eq.id}-attackspeed`)?.value || 0);
-                    if (!attackSpeedBase && currentHunter?.equipment?.[eq.id]?.attackSpeed) {
-                        attackSpeedBase = parseFloat(currentHunter.equipment[eq.id].attackSpeed || 0);
-                    }
-                    if (attackSpeedBase) {
-                        equipmentDetails[eq.id].attackSpeed = attackSpeedBase;
-                    }
                 }
 
                 // Процентные статы предметов (динамические)
@@ -7758,23 +7837,37 @@
                 };
                 Object.keys(state.equipment).forEach(slotId => {
                     const eq = state.equipment[slotId];
-                    if (eq && (eq.base > 0 || (eq.stats && Object.keys(eq.stats).length > 0))) {
-                        html += `${eqSlotNames[slotId] || slotId}: `;
-                        const parts = [];
-                        if (eq.base > 0) parts.push(`базовое=${eq.base}`);
-                        if (eq.attackSpeed && slotId === 'weapon') parts.push(`атакСкорость=${eq.attackSpeed}`);
-                        if (eq.polish) parts.push(`полировка=+${eq.polish}`);
-                        if (eq.upgrade) parts.push(`улучшение=+${eq.upgrade}`);
-                        if (eq.temper) parts.push(`закалка=+${eq.temper}`);
-                        if (eq.quality) parts.push(`качество=${eq.quality}`);
-                        if (eq.stats && Object.keys(eq.stats).length > 0) {
-                            eq.stats.forEach(stat => {
-                                if (stat.value > 0) {
-                                    parts.push(`${stat.stat}=${stat.value}%`);
+                    if (eq && eq.stats) {
+                        // Проверяем, является ли stats массивом или объектом
+                        const hasStats = Array.isArray(eq.stats) ? eq.stats.length > 0 : Object.keys(eq.stats).length > 0;
+                        if (hasStats) {
+                            html += `${eqSlotNames[slotId] || slotId}: `;
+                            const parts = [];
+                            if (eq.attackSpeed && slotId === 'weapon') parts.push(`атакСкорость=${eq.attackSpeed}`);
+                            if (eq.polish) parts.push(`полировка=+${eq.polish}`);
+                            if (eq.upgrade) parts.push(`улучшение=+${eq.upgrade}`);
+                            if (eq.temper) parts.push(`закалка=+${eq.temper}`);
+                            if (eq.quality) parts.push(`качество=${eq.quality}`);
+                            if (eq.stats) {
+                                if (Array.isArray(eq.stats)) {
+                                    // Если stats - массив
+                                    eq.stats.forEach(stat => {
+                                        if (stat && stat.value > 0) {
+                                            parts.push(`${stat.stat}=${stat.value}%`);
+                                        }
+                                    });
+                                } else {
+                                    // Если stats - объект
+                                    Object.keys(eq.stats).forEach(statKey => {
+                                        const statValue = eq.stats[statKey];
+                                        if (statValue > 0) {
+                                            parts.push(`${statKey}=${statValue}%`);
+                                        }
+                                    });
                                 }
-                            });
+                            }
+                            html += parts.join(', ') + `\n`;
                         }
-                        html += parts.join(', ') + `\n`;
                     }
                 });
                 html += `\n`;
@@ -7863,23 +7956,37 @@
                 };
                 Object.keys(state.equipment).forEach(slotId => {
                     const eq = state.equipment[slotId];
-                    if (eq && (eq.base > 0 || (eq.stats && Object.keys(eq.stats).length > 0))) {
-                        text += `${eqSlotNames[slotId] || slotId}: `;
-                        const parts = [];
-                        if (eq.base > 0) parts.push(`базовое=${eq.base}`);
-                        if (eq.attackSpeed && slotId === 'weapon') parts.push(`атакСкорость=${eq.attackSpeed}`);
-                        if (eq.polish) parts.push(`полировка=+${eq.polish}`);
-                        if (eq.upgrade) parts.push(`улучшение=+${eq.upgrade}`);
-                        if (eq.temper) parts.push(`закалка=+${eq.temper}`);
-                        if (eq.quality) parts.push(`качество=${eq.quality}`);
-                        if (eq.stats && Array.isArray(eq.stats) && eq.stats.length > 0) {
-                            eq.stats.forEach(stat => {
-                                if (stat.value > 0) {
-                                    parts.push(`${stat.stat}=${stat.value}%`);
+                    if (eq && eq.stats) {
+                        // Проверяем, является ли stats массивом или объектом
+                        const hasStats = Array.isArray(eq.stats) ? eq.stats.length > 0 : Object.keys(eq.stats).length > 0;
+                        if (hasStats) {
+                            text += `${eqSlotNames[slotId] || slotId}: `;
+                            const parts = [];
+                            if (eq.attackSpeed && slotId === 'weapon') parts.push(`атакСкорость=${eq.attackSpeed}`);
+                            if (eq.polish) parts.push(`полировка=+${eq.polish}`);
+                            if (eq.upgrade) parts.push(`улучшение=+${eq.upgrade}`);
+                            if (eq.temper) parts.push(`закалка=+${eq.temper}`);
+                            if (eq.quality) parts.push(`качество=${eq.quality}`);
+                            if (eq.stats) {
+                                if (Array.isArray(eq.stats)) {
+                                    // Если stats - массив
+                                    eq.stats.forEach(stat => {
+                                        if (stat && stat.value > 0) {
+                                            parts.push(`${stat.stat}=${stat.value}%`);
+                                        }
+                                    });
+                                } else {
+                                    // Если stats - объект
+                                    Object.keys(eq.stats).forEach(statKey => {
+                                        const statValue = eq.stats[statKey];
+                                        if (statValue > 0) {
+                                            parts.push(`${statKey}=${statValue}%`);
+                                        }
+                                    });
                                 }
-                            });
+                            }
+                            text += parts.join(', ') + `\n`;
                         }
-                        text += parts.join(', ') + `\n`;
                     }
                 });
                 text += `\n`;
